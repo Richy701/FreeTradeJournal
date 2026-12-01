@@ -298,7 +298,7 @@ export default function Affiliate() {
           showCTA={false}
         />
 
-        <section className="px-4 sm:px-6 -mt-16 relative z-10">
+        <section className="px-4 sm:px-6 -mt-6 sm:-mt-8 relative z-10">
           <div className="container mx-auto max-w-4xl">
             <div className="rounded-xl border border-border/50 bg-card/80 backdrop-blur-sm px-5 py-4 text-sm text-muted-foreground leading-relaxed flex items-start gap-3">
               <span className="text-amber-500/70 text-base leading-none mt-0.5 shrink-0">*</span>

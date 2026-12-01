@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { parseCSV, parseCSVWithMappings } from './csv-parser';
 import { dedupeImportedTrades } from './import-trades';
@@ -95,5 +96,32 @@ describe('identical rows (dedupeImportedTrades)', () => {
     const { newTrades, skippedCount } = dedupeImportedTrades([{ ...t }], [{ ...t }, { ...t }, { ...t }]);
     expect(newTrades).toHaveLength(2);
     expect(skippedCount).toBe(1);
+  });
+});
+
+// Header layouts captured from failed production imports. Reuse existing
+// regression trade values; these are not the affected customers' trade rows.
+describe('reported export header variants', () => {
+  it('pairs Avg Fill Price orders using filled quantity and update time', () => {
+    const csv = ORDERS_CSV.split('\n').map((line, i) => {
+      if (!i) return 'Symbol,Side,Type,Qty,Remaining Qty,Filled Qty,Limit Price,Stop Price,Take Profit,Stop Loss,Avg Fill Price,Status,Update Time,Order ID,Expiry,Expiry Time';
+      const [time, symbol, side, qty, price, status] = line.split(',');
+      return [symbol, side, 'Market', '10', '8', qty, '', '', '', '', price, status, time, '', '', ''].join(',');
+    }).join('\n');
+    const result = parseCSV(csv);
+    expect(result.success, result.errors.join('; ')).toBe(true);
+    expect(result.trades.map(t => [t.side, t.quantity, t.pnl])).toEqual([
+      ['long', '1', '40.00'], ['short', '2', '80.00'],
+    ]);
+    expect(result.trades[0].entryDate).toContain('2026-08-06T10:00');
+  });
+
+  it('reads paired performance exports with Contract, Paired Qty and spaced headers', () => {
+    const original = readFileSync('src/utils/__fixtures__/tradovate-trades-performance.csv', 'utf8');
+    const csv = original.replace(original.split('\n')[0],
+      'Contract,_priceFormat,_priceFormatType,_tickSize,Buy Fill ID,Sell Fill ID,Paired Qty,Buy Price,Sell Price,P/L,Bought Timestamp,Sold Timestamp,duration');
+    const result = parseCSV(csv);
+    expect(result.success, result.errors.join('; ')).toBe(true);
+    expect(result.trades).toEqual(parseCSV(original).trades);
   });
 });

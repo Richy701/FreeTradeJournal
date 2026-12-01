@@ -17,7 +17,7 @@ import { buildImportedTrades, dedupeImportedTrades, planImport, buildColumnMappi
 import { ScreenshotTradeImportDialog } from '@/components/screenshot-trade-import-dialog'
 import { ColumnMappingDialog } from '@/components/column-mapping-dialog'
 import { headerSignature, rememberMapping, trackImportMapped } from '@/utils/csv-import-memory'
-import { rescueFailedImport } from '@/utils/csv-import-flow'
+import { rescueFailedImport, trackImportParseIssues } from '@/utils/csv-import-flow'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { SiteHeader } from "@/components/site-header"
 import { AppFooter } from "@/components/app-footer"
@@ -464,6 +464,8 @@ export default function Dashboard() {
 
       // Still nothing: offer manual mapping (same as the Trade Log importer)
       // instead of dead-ending on an unrecognized format.
+      trackImportParseIssues('dashboard', 'automatic', parseCSVHeaders(content), result);
+
       if (!result.success && result.trades.length === 0) {
         // Telemetry: surface unsupported formats proactively. Column names only —
         // no row/trade data — so this carries no PII.
@@ -522,6 +524,7 @@ export default function Dashboard() {
     }
 
     const result = parseCSVWithMappings(csvContent, mappings);
+    trackImportParseIssues('dashboard', 'manual', headers, result);
     // Report + remember the mapping the user used to rescue this format so it
     // auto-imports next time (and informs a future built-in detector).
     if (result.success && result.trades.length > 0) {

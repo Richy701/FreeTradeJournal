@@ -343,11 +343,11 @@ export function PositionSizeCalculator({ inApp = false }: { inApp?: boolean }) {
         )
 
   return (
-    <div data-position-calculator className={inApp ? "grid gap-4 lg:grid-cols-12" : "grid gap-4 sm:gap-6 xl:grid-cols-12"}>
+    <div data-position-calculator className={inApp ? "grid gap-4 lg:grid-cols-12" : "grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-12"}>
 
       {/* Inputs */}
       <div className={`${inApp ? "lg:col-span-5" : "xl:col-span-4"} ${panel}`}>
-        <div className={inApp ? "flex flex-wrap items-center justify-between gap-3 p-5 border-b" : "flex items-center justify-between gap-3 px-4 pt-4 pb-3 border-b border-border/50"}>
+        <div className={inApp ? "flex flex-wrap items-center justify-between gap-3 p-5 border-b" : "flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-3 border-b border-border/50"}>
           <div className="flex items-center gap-2 min-w-0">
             <SlidersHorizontal className="h-4 w-4 shrink-0" style={{ color: themeColors.primary }} />
             <span className="text-sm font-semibold text-foreground truncate">Trade inputs</span>

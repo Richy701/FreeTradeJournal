@@ -62,3 +62,27 @@ export async function rescueFailedImport(opts: RescueOptions): Promise<RescueOut
 
   return { kind: 'manual' };
 }
+
+// Observe parse outcomes before preview. Do not send raw errors: some parser
+// messages contain symbols, prices or other values from the customer's rows.
+export function trackImportParseIssues(
+  source: string,
+  stage: 'automatic' | 'manual',
+  headers: string[],
+  result: CSVParseResult,
+): void {
+  const parsed = result.trades.length;
+  const partial = parsed > 0 && (result.summary.failed > 0 || result.errors.length > 0);
+  const mappingFailed = stage === 'manual' && (!result.success || parsed === 0);
+  if (!partial && !mappingFailed) return;
+  trackEvent(mappingFailed ? 'csv_import_mapping_failed' : 'csv_import_partial', {
+    source,
+    stage,
+    signature: headerSignature(headers),
+    column_count: headers.length,
+    total_rows: result.summary.totalRows,
+    parsed_trades: parsed,
+    failed_rows: result.summary.failed,
+    error_count: result.errors.length,
+  });
+}

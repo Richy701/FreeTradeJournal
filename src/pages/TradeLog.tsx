@@ -74,7 +74,7 @@ import { notifyDataChange } from '@/contexts/sync-context';
 import { buildImportedTrades, dedupeImportedTrades, planImport, detectMarketFromSymbol, buildColumnMapping, type ColumnMapping, type ImportedTrade } from '@/utils/import-trades';
 import { ColumnMappingDialog } from '@/components/column-mapping-dialog';
 import { headerSignature, rememberMapping, trackImportMapped } from '@/utils/csv-import-memory';
-import { rescueFailedImport } from '@/utils/csv-import-flow';
+import { rescueFailedImport, trackImportParseIssues } from '@/utils/csv-import-flow';
 import { cn } from '@/lib/utils';
 import { belongsToAccount } from '@/lib/account-scope';
 import { instrumentGroupsFor, quantityLabelForMarket, type MarketType } from '@/constants/trading';
@@ -930,6 +930,8 @@ export default function TradeLog() {
 
       // Still nothing: offer manual column mapping instead of dead-ending on an
       // unrecognized format.
+      trackImportParseIssues('tradelog', 'automatic', parseCSVHeaders(content), result);
+
       if (!result.success && result.trades.length === 0) {
         // Telemetry: surface unsupported formats proactively. Column names only —
         // no row/trade data — so this carries no PII.
@@ -1132,6 +1134,7 @@ export default function TradeLog() {
     }
 
     const result = parseCSVWithMappings(csvContent, mappings);
+    trackImportParseIssues('tradelog', 'manual', headers, result);
     // The user rescued an unrecognized format: report the mapping (a spec for a
     // future built-in detector) and remember it so this broker auto-imports next
     // time. Only when it actually yielded trades.

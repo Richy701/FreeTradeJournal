@@ -1030,16 +1030,20 @@ function parseTradovateOrders(lines: string[], headers: string[]): CSVParseResul
 // There is no Side column — direction is implied by which leg filled first
 // (bought-then-sold = long). P&L is given directly (accounting format like
 // "$(400.00)" for losses), so no contract multiplier is needed.
+function performanceColumns(headers: string[]) {
+  const h = headers.map(x => x.toLowerCase().replace(/\s+/g, ''));
+  const pick = (...names: string[]) => names.map(n => h.indexOf(n)).find(i => i >= 0) ?? -1;
+  return {
+    symbol: pick('symbol', 'contract'),
+    qty: pick('pairedqty', 'qty'),
+    buyPrice: pick('buyprice'), sellPrice: pick('sellprice'),
+    pnl: pick('pnl', 'p/l'),
+    bought: pick('boughttimestamp'), sold: pick('soldtimestamp'),
+  };
+}
+
 function isTradovatePerformanceFormat(headers: string[]): boolean {
-  const h = headers.map(x => x.toLowerCase().trim());
-  return (
-    h.includes('symbol') &&
-    h.includes('buyprice') &&
-    h.includes('sellprice') &&
-    h.includes('pnl') &&
-    h.includes('boughttimestamp') &&
-    h.includes('soldtimestamp')
-  );
+  return Object.values(performanceColumns(headers)).every(index => index >= 0);
 }
 
 // Parse Tradovate's accounting-style currency: "$(400.00)" → -400, "$1,200.00" →
@@ -1058,16 +1062,7 @@ function parseTradovatePerformance(lines: string[], headers: string[]): CSVParse
     summary: { totalRows: 0, successfulParsed: 0, failed: 0, dateRange: null },
   };
 
-  const h = headers.map(x => x.toLowerCase().trim());
-  const col = {
-    symbol:    h.indexOf('symbol'),
-    qty:       h.indexOf('qty'),
-    buyPrice:  h.indexOf('buyprice'),
-    sellPrice: h.indexOf('sellprice'),
-    pnl:       h.indexOf('pnl'),
-    bought:    h.indexOf('boughttimestamp'),
-    sold:      h.indexOf('soldtimestamp'),
-  };
+  const col = performanceColumns(headers);
 
   const dates: string[] = [];
 
@@ -1891,12 +1886,12 @@ export function detectNonTradeExport(headers: string[]): NonTradeExportKind | nu
 // column, a side column, and NO pnl/entry/exit columns.
 function isGenericOrdersFormat(headers: string[]): boolean {
   const h = headers.map(x => x.trim().toLowerCase());
-  const hasPrice = h.some(x => x === 'price' || x === 'fill price' || x === 'fillprice' || x === 'avg price' || x === 'average price');
+  const hasPrice = h.some(x => x === 'price' || x === 'fill price' || x === 'fillprice' || x === 'avg price' || x === 'average price' || x === 'avg fill price');
   const hasSide = h.some(x => x === 'side' || x === 'b/s' || x === 'buy/sell' || x === 'buysell');
   const hasQty = h.some(x => x === 'qty' || x === 'quantity' || x === 'size' || x === 'filled qty' || x === 'filledqty');
   const hasSymbol = h.some(x => x === 'symbol' || x === 'contract' || x === 'contractname' || x === 'instrument' || x === 'product');
   const hasTime = h.some(x => x === 'timestamp' || x === 'time' || x === 'date' || x === 'fill time' || x === 'filled at' || x === 'filledat' || x === 'placed time' || x === 'update time' || x === 'updated at');
-  const hasPnl = h.some(x => x.includes('pnl') || x.includes('p&l') || x.includes('p/l') || x.includes('profit') || x.includes('realized'));
+  const hasPnl = h.some(x => x.includes('pnl') || x.includes('p&l') || x.includes('p/l') || (x.includes('profit') && x !== 'take profit') || x.includes('realized'));
   const hasEntryExit = h.some(x => x.includes('open price') || x.includes('close price') || x.includes('entry') || x.includes('exit') || x.includes('buyprice') || x.includes('sellprice'));
   return hasPrice && hasSide && hasQty && hasSymbol && hasTime && !hasPnl && !hasEntryExit;
 }
@@ -1911,11 +1906,11 @@ function parseGenericOrders(lines: string[], headers: string[]): CSVParseResult 
 
   const h = headers.map(x => x.trim().toLowerCase());
   const col = {
-    price:  h.findIndex(x => x === 'price' || x === 'fill price' || x === 'fillprice' || x === 'avg price' || x === 'average price'),
+    price:  h.findIndex(x => x === 'price' || x === 'fill price' || x === 'fillprice' || x === 'avg price' || x === 'average price' || x === 'avg fill price'),
     side:   h.findIndex(x => x === 'side' || x === 'b/s' || x === 'buy/sell' || x === 'buysell'),
-    qty:    h.findIndex(x => x === 'filled qty' || x === 'filledqty' || x === 'qty' || x === 'quantity' || x === 'size'),
+    qty:    ['filled qty', 'filledqty', 'qty', 'quantity', 'size'].map(name => h.indexOf(name)).find(index => index >= 0) ?? -1,
     symbol: h.findIndex(x => x === 'symbol' || x === 'contract' || x === 'contractname' || x === 'instrument' || x === 'product'),
-    time:   h.findIndex(x => x === 'timestamp' || x === 'fill time' || x === 'filled at' || x === 'filledat' || x === 'time' || x === 'date'),
+    time:   h.findIndex(x => x === 'timestamp' || x === 'fill time' || x === 'filled at' || x === 'filledat' || x === 'time' || x === 'date' || x === 'placed time' || x === 'update time' || x === 'updated at'),
     status: h.findIndex(x => x === 'status'),
   };
 

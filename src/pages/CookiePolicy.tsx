@@ -27,12 +27,12 @@ export default function CookiePolicy() {
 
           <ReadingSection title="Cookies We Use">
             <div className="mt-2 rounded-lg border border-border overflow-hidden">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm [overflow-wrap:break-word]">
                 <thead>
                   <tr className="border-b border-border bg-muted/40">
-                    <th className="text-left px-4 py-3 font-semibold text-foreground">Type</th>
-                    <th className="text-left px-4 py-3 font-semibold text-foreground">Purpose</th>
-                    <th className="text-left px-4 py-3 font-semibold text-foreground">Duration</th>
+                    <th className="text-left px-3 py-3 sm:px-4 font-semibold text-foreground">Type</th>
+                    <th className="text-left px-3 py-3 sm:px-4 font-semibold text-foreground">Purpose</th>
+                    <th className="hidden sm:table-cell text-left px-3 py-3 sm:px-4 font-semibold text-foreground">Duration</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/50">
@@ -45,9 +45,12 @@ export default function CookiePolicy() {
                     ['Payment',        'Stripe — fraud prevention and payment session management (Pro subscribers)',             'Session'],
                   ].map(([type, purpose, duration]) => (
                     <tr key={type}>
-                      <td className="px-4 py-3 font-medium text-foreground whitespace-nowrap">{type}</td>
-                      <td className="px-4 py-3">{purpose}</td>
-                      <td className="px-4 py-3 whitespace-nowrap">{duration}</td>
+                      <td className="px-3 py-3 sm:px-4 align-top sm:align-middle font-medium text-foreground sm:whitespace-nowrap">
+                        {type}
+                        <span className="block mt-1 text-xs font-normal text-muted-foreground sm:hidden">{duration}</span>
+                      </td>
+                      <td className="px-3 py-3 sm:px-4">{purpose}</td>
+                      <td className="hidden sm:table-cell px-3 py-3 sm:px-4 whitespace-nowrap">{duration}</td>
                     </tr>
                   ))}
                 </tbody>

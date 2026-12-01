@@ -171,7 +171,7 @@ export default function Documentation() {
                     ['AI Risk Alerts', 'Detects revenge trading, loss streaks, and daily limit breaches automatically.'],
                     ['AI Goal Coach', 'Coaching on your goals and progress with tailored recommendations.'],
                   ].map(([term, def]) => (
-                    <div key={term} className="grid grid-cols-[180px_1fr] gap-4 text-sm">
+                    <div key={term} className="grid grid-cols-1 gap-1 text-sm sm:grid-cols-[180px_1fr] sm:gap-4">
                       <dt className="font-medium text-foreground">{term}</dt>
                       <dd className="text-muted-foreground">{def}</dd>
                     </div>
@@ -190,7 +190,7 @@ export default function Documentation() {
                     ['Day-of-Week Analysis', 'Identifies your best and worst trading days so you can adjust your schedule.'],
                     ['Session Heatmap', 'Shows which trading hours produce the most consistent results.'],
                   ].map(([term, def]) => (
-                    <div key={term} className="grid grid-cols-[180px_1fr] gap-4 text-sm">
+                    <div key={term} className="grid grid-cols-1 gap-1 text-sm sm:grid-cols-[180px_1fr] sm:gap-4">
                       <dt className="font-medium text-foreground">{term}</dt>
                       <dd className="text-muted-foreground">{def}</dd>
                     </div>
