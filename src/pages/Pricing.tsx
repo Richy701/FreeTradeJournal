@@ -17,14 +17,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Item, ItemActions, ItemGroup, ItemSeparator, ItemTitle } from '@/components/ui/item';
 import { Spinner } from '@/components/ui/spinner';
-import { ANALYSIS_UPGRADE_SOURCE, HISTORY_UPGRADE_SOURCE, FREE_ANALYTICS_WINDOW_DAYS, FREE_JOURNAL_ENTRY_LIMIT, PLAN_CARD_FREE_FEATURES, PLAN_LIMIT_ROWS, PLAN_PRO_ONLY_ROWS, PRICING_PLANS, isLifetimeOnSale, currentLifetimePrice, isBlackFriday, BLACK_FRIDAY_YEARLY_PRICE } from '@/constants/pricing';
+import { ANALYSIS_UPGRADE_SOURCE, HISTORY_UPGRADE_SOURCE, FREE_ANALYTICS_WINDOW_DAYS, FREE_JOURNAL_ENTRY_LIMIT, PLAN_CARD_FREE_FEATURES, PLAN_LIMIT_ROWS, PLAN_PRO_ONLY_ROWS, PRICING_PLANS, isLifetimeOnSale, currentLifetimePrice } from '@/constants/pricing';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { SEOMeta } from '@/components/seo-meta';
 import { TestimonialsSection } from '@/components/blocks/testimonials-section';
 import { redirectToPortal } from '@/lib/stripe';
 import { needsBillingRecovery } from '@/components/subscription-billing';
-import { SaleCountdown } from '@/components/sale-countdown';
 import { useSaleClock } from '@/hooks/use-sale-clock';
 import {
   Accordion,
@@ -300,12 +299,6 @@ export default function Pricing() {
   // checkout Cloud Function rejects the price, so stale tabs can't buy it.
   // Existing lifetime owners keep their plan (their card renders as current).
   const lifetimeAvailable = isLifetimeOnSale(now) || currentPlan === 'lifetime';
-  // Black Friday week: Yearly shows $79.99 for the first year (BFYEARLY is
-  // applied at checkout) and Lifetime is back at $179. Existing monthly
-  // subscribers switch through the billing portal, which applies no code, so
-  // they see the regular yearly price.
-  const blackFriday = isBlackFriday(now);
-  const yearlyDeal = blackFriday && frequency === 'yearly' && !hasActiveSubscription && !billingRecovery;
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -318,9 +311,7 @@ export default function Pricing() {
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-start gap-7 px-5 py-12 sm:px-8 sm:py-16">
           <div className="space-y-4">
             <p className="text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">
-              {blackFriday
-                ? 'Black Friday · limited-time pricing'
-                : '4,000+ traders already journaling'}
+              4,000+ traders already journaling
             </p>
             <h1 className="max-w-3xl text-[clamp(2.25rem,4vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.035em]">
               {isHistoryOffer ? 'Review beyond the last 30 days.' : 'Start with your trades.'}<br />
@@ -347,7 +338,7 @@ export default function Pricing() {
                   {freq}
                   {freq === 'yearly' && (
                     <Badge className="border-0 bg-amber-500/15 px-1.5 py-0 text-[11px] text-amber-700 shadow-none hover:bg-amber-500/15 dark:text-amber-400">
-                      {blackFriday && !hasActiveSubscription && !billingRecovery ? 'Black Friday' : 'Save 36%'}
+                      Save 36%
                     </Badge>
                   )}
                 </TabsTrigger>
@@ -384,16 +375,8 @@ export default function Pricing() {
           {/* Pro — toggles between monthly/yearly */}
           <PricingCard
             name={`Pro ${activePlan.name}`}
-            price={yearlyDeal ? BLACK_FRIDAY_YEARLY_PRICE : activePlan.price}
-            originalPrice={yearlyDeal ? activePlan.price : undefined}
-            subtitle={
-              frequency === 'monthly'
-                ? 'Per month · Cancel anytime'
-                : yearlyDeal
-                  ? `First year · then $${activePlan.price}/year · Cancel anytime`
-                  : 'Per year · Save 36%'
-            }
-            banner={yearlyDeal ? <SaleCountdown plan="yearly" /> : undefined}
+            price={activePlan.price}
+            subtitle={frequency === 'monthly' ? 'Per month · Cancel anytime' : 'Per year · Save 36%'}
             description={isHistoryOffer ? 'Full-history analytics, plus everything in Pro' : 'Everything in Free, plus'}
             limits={PLAN_LIMIT_ROWS.map((row) => ({ label: row.feature, value: row.pro }))}
             features={PLAN_PRO_ONLY_ROWS}
@@ -423,12 +406,11 @@ export default function Pricing() {
               name="Pro Lifetime"
               price={currentLifetimePrice(now)}
               originalPrice={currentLifetimePrice(now) < lifetimePlan.price ? lifetimePlan.price : undefined}
-              subtitle={blackFriday ? 'Black Friday price · pay once, yours forever' : 'One-time founding price · yours forever'}
+              subtitle="One-time founding price · yours forever"
               description="Never pay again"
               limits={PLAN_LIMIT_ROWS.map((row) => ({ label: row.feature, value: row.pro }))}
               features={PLAN_PRO_ONLY_ROWS}
               cta="Get Lifetime Access"
-              banner={<SaleCountdown plan="lifetime" />}
               highlighted
               isCurrentPlan={isPro && currentPlan === 'lifetime'}
               onCtaClick={() => handleUpgrade(lifetimePlan.priceId, 'lifetime')}

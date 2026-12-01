@@ -3,8 +3,6 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowRight, Play, ArrowDown } from '@phosphor-icons/react';
 import { useAuth } from '@/contexts/auth-context';
 import { GeometricBackdrop } from '@/components/blocks/shape-landing-hero';
-import { BlackFridayLandingPill } from '@/components/black-friday-landing-pill';
-import { isBlackFriday } from '@/constants/pricing';
 import { Footer7 } from '@/components/blocks/footer-7';
 import { footerConfig } from '@/components/blocks/footer-config';
 import { ProductTour } from '@/components/blocks/product-tour';
@@ -33,7 +31,6 @@ export default function LandingPage() {
       <section className="relative flex w-full items-center overflow-hidden bg-background noise-overlay pb-12 pt-28 sm:pb-16 sm:pt-32">
         <GeometricBackdrop />
         <div className="relative z-10 mx-auto w-full max-w-[1600px] px-5 sm:px-8">
-          {isBlackFriday() && <div className="mb-8"><BlackFridayLandingPill /></div>}
           <div className="grid min-w-0 grid-cols-1 items-end gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:gap-16">
             <div className="min-w-0 [overflow-wrap:anywhere]">
               <h1 className="max-w-4xl font-display text-[clamp(2.25rem,4.5vw,4rem)] font-semibold leading-[1.08] tracking-[-0.035em]">Every trade tells<br />you something.<br /><span className="text-amber-600 dark:text-amber-400">Keep the lesson.</span></h1>

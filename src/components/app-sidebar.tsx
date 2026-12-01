@@ -38,7 +38,6 @@ import { ProBadge } from '@/components/pro-badge'
 import { useProStatus } from '@/contexts/pro-context'
 import { useLoggingStreak, isWeekend } from '@/hooks/use-logging-streak'
 import { Button } from '@/components/ui/button'
-import { isBlackFriday, BLACK_FRIDAY_YEARLY_PRICE } from '@/constants/pricing'
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -326,9 +325,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <li className="mb-1 list-none rounded-lg border border-sidebar-border bg-sidebar-accent/40 p-3">
                   <p className="text-sm font-semibold text-sidebar-foreground">Upgrade to Pro</p>
                   <p className="mt-1 text-xs leading-relaxed text-sidebar-foreground/70">
-                    {isBlackFriday()
-                      ? `Black Friday: Yearly $${BLACK_FRIDAY_YEARLY_PRICE} for the first year.`
-                      : 'Full history, unlimited journal entries and the AI coach.'}
+                    Full history, unlimited journal entries and the AI coach.
                   </p>
                   <Button asChild size="sm" className={`mt-3 w-full ${isMobile ? 'h-11' : ''}`}>
                     <Link to="/pricing" onClick={() => isMobile && setOpenMobile(false)}>See plans</Link>
