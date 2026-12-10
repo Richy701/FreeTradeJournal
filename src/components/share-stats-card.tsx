@@ -88,7 +88,7 @@ const PAD = 36;
 const F = 'system-ui, Helvetica, Arial, sans-serif';
 
 function fmt(value: number, currency: string): string {
-  const symbols: Record<string, string> = { GBP: '£', EUR: '€', JPY: '¥', CAD: 'C$', AUD: 'A$', CHF: 'CHF' };
+  const symbols: Record<string, string> = { GBP: '£', EUR: '€', JPY: '¥', CAD: 'C$', AUD: 'A$', NZD: 'NZ$', CHF: 'CHF' };
   const sym = symbols[currency] || '$';
   const sign = value >= 0 ? '+' : '-';
   return `${sign}${sym}${Math.abs(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

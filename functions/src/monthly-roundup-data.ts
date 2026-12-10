@@ -2,7 +2,7 @@ import { createHash } from 'crypto'
 import { BASE_URL } from './emails/facts'
 
 export interface ReleaseItem {
-  type: 'new' | 'improved' | 'fixed'
+  type: 'new' | 'improved' | 'fixed' | 'changed'
   text: string
   description?: string
   highlight?: boolean

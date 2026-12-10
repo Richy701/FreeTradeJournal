@@ -1,4 +1,4 @@
-export type ChangelogItemType = 'new' | 'improved' | 'fixed'
+export type ChangelogItemType = 'new' | 'improved' | 'fixed' | 'changed'
 
 export type ChangelogItem = {
   type: ChangelogItemType
@@ -32,13 +32,29 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '2.101.4',
+    date: '2026-12-10',
+    summary: 'NZD display currency and a clearer explanation of the free AI plan change.',
+    items: [{
+      type: 'fixed',
+      text: 'New Zealand dollar display currency',
+      description: 'Choose NZD in display preferences, trading account settings or onboarding. Results and shared stats display the NZ$ symbol.',
+    }, {
+      type: 'changed',
+      text: 'An explanation for existing free users',
+      description: 'A one-time notice explains the reduced free AI allowance, the review you can keep, and which coaching tools now require Pro. Your logged trades are unaffected.',
+      roundup: false,
+    }],
+  },
+  {
     version: '2.101.3',
     date: '2026-12-10',
-    summary: 'Try one personalised trading review, then continue with Pro.',
+    summary: 'The free AI allowance has changed.',
     items: [{
-      type: 'improved',
+      type: 'changed',
+      roundup: false,
       text: 'One free AI trading review',
-      description: 'Every free account can generate one personalised trading review, with no daily or monthly refill. Your completed review stays readable. Further reviews, Coach FTJ chat, automatic AI tips, trade and journal reviews, AI risk advice, and post-import reviews now require Pro. Trade logging, CSV imports, and ordinary risk calculations keep their existing free access. Existing Pro and lifetime memberships include these coaching tools.',
+      description: 'The five monthly AI requests and free automatic tips have been replaced by one free personalised trading review per account. Every free account can generate one personalised trading review, with no daily or monthly refill. Your completed review stays readable. Further reviews, Coach FTJ chat, automatic AI tips, trade and journal reviews, AI risk advice, and post-import reviews now require Pro. Trade logging, CSV imports, and ordinary risk calculations keep their existing free access. Existing Pro and lifetime memberships include these coaching tools.',
     }],
   },
   {
@@ -3725,4 +3741,4 @@ export const changelog: ChangelogEntry[] = [
   },
 ]
 
-export const LATEST_CHANGELOG_VERSION = '2.101.3'
+export const LATEST_CHANGELOG_VERSION = '2.101.4'

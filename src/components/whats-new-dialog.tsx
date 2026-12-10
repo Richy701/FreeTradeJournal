@@ -20,6 +20,7 @@ function ReleaseIcon({ item }: { item: ChangelogItem }) {
 }
 
 const typeConfig: Record<ChangelogItemType, { label: string }> = {
+  changed: { label: 'Changed' },
   new: { label: 'New' },
   improved: { label: 'Improved' },
   fixed: { label: 'Fixed' },

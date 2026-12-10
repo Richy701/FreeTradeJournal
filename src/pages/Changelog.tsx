@@ -8,14 +8,16 @@ import { Button } from '@/components/ui/button'
 import { changelog, type ChangelogItemType } from '@/constants/changelog'
 
 const typeConfig: Record<ChangelogItemType, { tag: string; section: string; className: string }> = {
+  changed:  { tag: 'Changed', section: 'Plan changes', className: 'bg-muted text-muted-foreground' },
   new:      { tag: 'New',      section: 'New features', className: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' },
   improved: { tag: 'Improved', section: 'Improvements', className: 'bg-violet-500/10 text-violet-600 dark:text-violet-400' },
   fixed:    { tag: 'Fixed',    section: 'Fixes',        className: 'bg-amber-500/10 text-amber-600 dark:text-amber-400' },
 }
 
-const sectionOrder: ChangelogItemType[] = ['new', 'improved', 'fixed']
+const sectionOrder: ChangelogItemType[] = ['changed', 'new', 'improved', 'fixed']
 const filterOptions: Array<{ value: ChangelogItemType | 'all'; label: string }> = [
   { value: 'all', label: 'All' },
+  { value: 'changed', label: 'Changed' },
   { value: 'new', label: 'New' },
   { value: 'improved', label: 'Improved' },
   { value: 'fixed', label: 'Fixed' },
@@ -52,7 +54,7 @@ export default function Changelog() {
 
       <div className="max-w-6xl mx-auto px-6 py-10 sm:py-12">
 
-        <div className="flex items-center gap-2 mb-12">
+        <div className="flex flex-wrap items-center gap-2 mb-12">
           {filterOptions.map(option => (
             <button
               key={option.value}

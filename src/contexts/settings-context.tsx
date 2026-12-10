@@ -171,6 +171,7 @@ export function SettingsProvider({ children }: SettingsProviderProps) {
       case 'JPY': return '¥';
       case 'CAD': return 'C$';
       case 'AUD': return 'A$';
+      case 'NZD': return 'NZ$';
       case 'CHF': return 'CHF';
       case 'CNY': return '¥';
       default: return '$';
@@ -186,6 +187,7 @@ export function SettingsProvider({ children }: SettingsProviderProps) {
         case 'JPY': return '¥';
         case 'CAD': return 'C$';
         case 'AUD': return 'A$';
+      case 'NZD': return 'NZ$';
         case 'CHF': return 'CHF';
         case 'CNY': return '¥';
         default: return '$';

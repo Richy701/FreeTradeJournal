@@ -156,7 +156,8 @@ export const SUPPORTED_CURRENCIES = [
   { code: 'GBP', name: 'British Pound', symbol: '£' },
   { code: 'JPY', name: 'Japanese Yen', symbol: '¥' },
   { code: 'AUD', name: 'Australian Dollar', symbol: '$' },
-  { code: 'CAD', name: 'Canadian Dollar', symbol: '$' }
+  { code: 'CAD', name: 'Canadian Dollar', symbol: '$' },
+  { code: 'NZD', name: 'New Zealand Dollar', symbol: 'NZ$' }
 ] as const;
 
 export const MARKET_INSTRUMENT_GROUPS = {

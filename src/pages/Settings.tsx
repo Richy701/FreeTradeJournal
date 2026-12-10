@@ -49,6 +49,7 @@ const CURRENCIES = [
   { value: 'JPY', symbol: '¥', label: 'JPY' },
   { value: 'CAD', symbol: 'C$', label: 'CAD' },
   { value: 'AUD', symbol: 'A$', label: 'AUD' },
+  { value: 'NZD', symbol: 'NZ$', label: 'NZD' },
 ] as const;
 
 const getSymbolForCurrency = (code: string): string =>

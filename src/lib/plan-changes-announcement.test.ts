@@ -10,9 +10,9 @@ import {
 const UID = 'user-1';
 const at = (iso: string) => Date.parse(iso);
 
-// A day either side of the 2026-08-07T23:59:59Z cutoff.
+// A day either side of the 2026-12-10T17:43:00Z cutoff.
 const PRE_CUTOFF_ACCOUNT = at('2026-07-02T10:00:00Z');
-const POST_CUTOFF_ACCOUNT = at('2026-08-08T01:06:00Z');
+const POST_CUTOFF_ACCOUNT = at('2026-12-11T01:06:00Z');
 
 const base = {
   uid: UID,
@@ -24,7 +24,7 @@ const base = {
 describe('isPlanChangesAudience', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.setSystemTime(at('2026-08-08T09:00:00Z'));
+    vi.setSystemTime(at('2026-12-11T09:00:00Z'));
   });
 
   afterEach(() => {
@@ -36,7 +36,7 @@ describe('isPlanChangesAudience', () => {
   });
 
   // The whole point of the creation-date gate: someone who signed up after the
-  // change never had a card-free trial, so "your trial ended" would be a lie.
+  // change never had the old AI allowance.
   it('excludes accounts created after the cutoff', () => {
     expect(isPlanChangesAudience({ ...base, accountCreatedAt: POST_CUTOFF_ACCOUNT })).toBe(false);
   });
@@ -58,7 +58,7 @@ describe('isPlanChangesAudience', () => {
   });
 
   // Someone returning months later should meet the current pricing page, not a
-  // modal about something that happened in August.
+  // modal about an old plan change.
   it('stops showing once the announcement window has passed', () => {
     vi.setSystemTime(PLAN_CHANGES_ANNOUNCEMENT_ENDS_AT + 1);
     expect(isPlanChangesAudience(base)).toBe(false);
@@ -74,7 +74,7 @@ describe('isPlanChangesPending', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.useFakeTimers();
-    vi.setSystemTime(at('2026-08-08T09:00:00Z'));
+    vi.setSystemTime(at('2026-12-11T09:00:00Z'));
   });
 
   afterEach(() => {
