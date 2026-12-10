@@ -29,12 +29,12 @@ interface AIJournalOnSaveProps {
 // silent — a coach hiccup must never read as a save problem.
 export function AIJournalOnSave({ data, onClose, onDisable }: AIJournalOnSaveProps) {
   const { themeColors, alpha } = useThemePresets();
-  const { updateFreeAiQuota } = useProStatus();
+  const { hasAutoAIAccess, updateFreeAiQuota } = useProStatus();
   const [response, setResponse] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!data) {
+    if (!data || !hasAutoAIAccess) {
       setResponse(null);
       return;
     }
@@ -72,9 +72,9 @@ export function AIJournalOnSave({ data, onClose, onDisable }: AIJournalOnSavePro
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
+  }, [data, hasAutoAIAccess]);
 
-  if (!data) return null;
+  if (!data || !hasAutoAIAccess) return null;
 
   const dismiss = () => {
     trackEvent('ai_journal_onsave_dismissed', { hadResponse: !!response });

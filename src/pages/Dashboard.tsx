@@ -52,7 +52,7 @@ import { ImportPreviewDialog } from '@/components/import-preview-dialog'
 import { SatisfactionPulse } from '@/components/satisfaction-pulse'
 import { triggerFeedbackDialog } from '@/lib/feedback-trigger'
 import { ShareStatsCard } from '@/components/share-stats-card'
-import { Brain, ChartBar as BarChart3Icon } from '@phosphor-icons/react'
+import { ChartBar as BarChart3Icon } from '@phosphor-icons/react'
 import { resolveDashboardLayout } from '@/components/dashboard/widget-registry'
 import { WidgetStack } from '@/components/dashboard/widget-stack'
 import { CustomizeSheet } from '@/components/dashboard/customize-sheet'
@@ -83,44 +83,11 @@ import { DashboardPeriodProvider, useDashboardPeriod, filterTradesByPeriod } fro
 import { DashboardPeriodPills } from '@/components/dashboard/period-pills'
 import { PnlDisplayToggle } from '@/components/pnl-display-toggle'
 
-function FreeAIBanner() {
-  const { user, isDemo } = useAuth()
-  const { isPro, isLoading, hasAIAccess, freeAiQuota } = useProStatus()
-  const [visible, setVisible] = useState(false)
-
-  // Month-scoped so the banner reappears when free AI quota resets, rather than
-  // vanishing forever after one dismiss.
-  const monthStr = new Date().toISOString().slice(0, 7)
-  const dismissKey = user ? `free-ai-banner-${monthStr}-${user.uid}` : null
-
-  useEffect(() => {
-    if (!user || isDemo || isPro || isLoading || !dismissKey) return
-    if (!hasAIAccess || !freeAiQuota || freeAiQuota.remaining === 0) return
-    const dismissed = localStorage.getItem(dismissKey)
-    if (!dismissed) setVisible(true)
-  }, [user, isDemo, isPro, isLoading, hasAIAccess, freeAiQuota, dismissKey])
-
-  // Re-check the quota in render: the effect's `visible` latch never unsets, and
-  // the provider nulls freeAiQuota the moment a snapshot upgrades the user to Pro
-  // (e.g. a trial landing mid-session) — rendering from the stale latch crashed.
-  if (!visible || !freeAiQuota) return null
-
-  return (
-    <NoticeBanner
-      tone="warning"
-      icon={Brain}
-      title={`You have ${freeAiQuota.remaining} free AI coaching runs this month`}
-      description="Try Coach FTJ below and ask it anything about your trading. Free runs reset monthly."
-      onDismiss={() => { setVisible(false); if (dismissKey) localStorage.setItem(dismissKey, '1') }}
-    />
-  )
-}
-
 export default function Dashboard() {
   const { themeColors, alpha } = useThemePresets()
   const { user, isDemo } = useAuth()
   const demoGuard = useDemoGuard()
-  const { isPro, hasUtilityAIAccess } = useProStatus()
+  const { isPro, hasAIAccess } = useProStatus()
   const { activeAccount, isAllAccounts, scopeStartingBalance } = useAccounts()
   const { settings, getCurrencySymbol } = useSettings()
   const { getTrades, getAnalyticsTrades } = useDemoData()
@@ -581,7 +548,7 @@ export default function Dashboard() {
         duration: 5000,
       }
     )
-    if (newTrades.length >= 10 && hasUtilityAIAccess && !isDemo) setImportInsightTrades(newTrades)
+    if (newTrades.length >= 10 && hasAIAccess && !isDemo) setImportInsightTrades(newTrades)
   }
 
   // New function to actually perform the import after confirmation
@@ -652,7 +619,7 @@ export default function Dashboard() {
 
           // The activation moment: stream an AI first-read of a meaningful import.
           // When it shows, hold the feedback toast — one ask at a time.
-          const showInsight = newTrades.length >= 10 && hasUtilityAIAccess && !isDemo;
+          const showInsight = newTrades.length >= 10 && hasAIAccess && !isDemo;
           if (showInsight) setImportInsightTrades(newTrades);
 
           // Prompt for feedback after importing 5+ trades
@@ -1242,10 +1209,7 @@ export default function Dashboard() {
 
       {/* Mobile-optimized Main Content — registry-driven, reorderable widget stack */}
       <div className="w-full px-3 py-4 sm:px-6 lg:px-8 sm:py-6 md:py-8 !pb-4 space-y-4 sm:space-y-6 md:space-y-8">
-        {/* FreeAIBanner stays outside the registry (per gotchas) — kept above the
-            reorderable stack so widget visibility/order changes never affect it. */}
-        <DemoWelcome />
-        <FreeAIBanner />
+
         {tradeCount === 0 && !isDemo && (
           <EmptyState icon={ChartLineUp} title="Turn your trades into a clearer picture" description="Start with a completed trade. Your dashboard will calculate P&L, win rate, and performance from the history you record.">
             <EmptyStateAction icon={Plus} title="Log a trade" description="Enter the symbol, direction, and result." onClick={() => { setTradeDialogTab('manual'); setIsTradeModalOpen(true); }} />

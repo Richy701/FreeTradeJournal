@@ -29,11 +29,11 @@ export default function TermsAndConditions() {
             <dl className="space-y-2">
               <div className="grid grid-cols-[60px_1fr] gap-3">
                 <dt className="font-medium text-foreground">Free</dt>
-                <dd>Core trade logging, analytics, journaling, calendar heatmap, goals and risk management, CSV import/export, and a monthly allowance of AI queries.</dd>
+                <dd>Core trade logging, analytics, journaling, calendar heatmap, goals and risk management, CSV import/export, and one personalised AI trading review per account with no refill. The completed review stays readable.</dd>
               </div>
               <div className="grid grid-cols-[60px_1fr] gap-3">
                 <dt className="font-medium text-foreground">Pro</dt>
-                <dd>All Free features plus expanded AI coaching and trade reviews, strategy tagging, risk alerts, journal prompts, PropTracker screenshot import, unlimited prop firm accounts, Theme Studio, and cloud sync.</dd>
+                <dd>All Free features plus ongoing personalised AI coaching and trade reviews, strategy tagging, risk alerts, journal prompts, PropTracker screenshot import, unlimited prop firm accounts, Theme Studio, and cloud sync.</dd>
               </div>
             </dl>
           </ReadingSection>
@@ -64,7 +64,7 @@ export default function TermsAndConditions() {
           </ReadingSection>
 
           <ReadingSection title="Free Tier">
-            <p>The Free tier provides access to core trading journal features at no cost, with no time limit. Some Free tier features carry usage limits — for example, the number of trading accounts and journal entries, the analytics date range, and a monthly allowance of AI queries — which are described on the Pricing page; the Pro tier removes these. We reserve the right to modify Free tier features and limits, but will provide reasonable notice of any material changes.</p>
+            <p>The Free tier provides access to core trading journal features at no cost, with no time limit. Some Free tier features carry usage limits — for example, the number of trading accounts and journal entries, and the analytics date range — which are described on the Pricing page; the Pro tier removes these. We reserve the right to modify Free tier features and limits, but will provide reasonable notice of any material changes.</p>
           </ReadingSection>
 
           <ReadingSection title="Not Financial Advice">

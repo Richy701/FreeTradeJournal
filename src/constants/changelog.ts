@@ -32,6 +32,16 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '2.101.3',
+    date: '2026-12-10',
+    summary: 'Try one personalised trading review, then continue with Pro.',
+    items: [{
+      type: 'improved',
+      text: 'One free AI trading review',
+      description: 'Every free account can generate one personalised trading review, with no daily or monthly refill. Your completed review stays readable. Further reviews, Coach FTJ chat, automatic AI tips, trade and journal reviews, AI risk advice, and post-import reviews now require Pro. Trade logging, CSV imports, and ordinary risk calculations keep their existing free access. Existing Pro and lifetime memberships include these coaching tools.',
+    }],
+  },
+  {
     version: '2.101.2',
     date: '2026-12-10',
     summary: 'A clearer path to reviewing your full trading history.',
@@ -3715,4 +3725,4 @@ export const changelog: ChangelogEntry[] = [
   },
 ]
 
-export const LATEST_CHANGELOG_VERSION = '2.101.2'
+export const LATEST_CHANGELOG_VERSION = '2.101.3'

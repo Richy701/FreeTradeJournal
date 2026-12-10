@@ -19,10 +19,10 @@ Support: support@freetradejournal.com
 - Multi-account: separate accounts per broker or prop firm, plus a combined view.
 - Data export to CSV at any time. Data is stored per-user; Pro adds encrypted cloud sync across devices.
 
-## Pricing (as of August 2026)
+## Pricing (as of December 2026)
 
-- Free: unlimited trades, up to 2 trading accounts, 1 PropTracker account, dashboard analytics over the trailing 30 days, 20 journal entries, 20 AI queries per month, 3 screenshot imports total, CSV import and export. No credit card.
-- Pro: $12.99/month or $99.99/year. Removes the free limits (all-time analytics, unlimited journal entries, unlimited accounts, unlimited PropTracker accounts), adds cloud sync across devices, much higher AI limits, priority support. No free trial; the free plan has no time limit. Cancel anytime.
+- Free: unlimited trades, up to 2 trading accounts, 1 PropTracker account, dashboard analytics over the trailing 30 days, 20 journal entries, 3 screenshot imports total, CSV import and export. No credit card.
+- Pro: $12.99/month or $99.99/year. Removes the free limits (all-time analytics, unlimited journal entries, unlimited accounts, unlimited PropTracker accounts), adds personalised AI coaching (chat, trade and journal reviews, automatic tips, risk advice, and post-import reviews), cloud sync across devices, and priority support. Free accounts get one personalised AI trading review, once per account with no refill; the saved review remains readable. Further AI reviews and coaching require Pro and have daily usage limits. No free trial; the free plan has no time limit. Cancel anytime.
 - No lifetime plan is sold (retired 7 August 2026).
 
 ## Who it is for

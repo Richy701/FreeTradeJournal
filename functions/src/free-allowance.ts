@@ -8,6 +8,7 @@
 // can reset a quota.
 
 export interface FreeAiUsageDoc {
+  reviewUsed?: boolean;
   month?: string;
   count?: number;
   coaching?: number;
@@ -31,6 +32,7 @@ export function mergeFreeAiUsage(
     d?.autoDay === todayStr ? Number(d?.auto) || 0 : 0;
 
   const merged = {
+    ...(a?.reviewUsed || b?.reviewUsed ? { reviewUsed: true } : {}),
     month: monthStr,
     count: Math.max(monthly(a, "count"), monthly(b, "count")),
     coaching: Math.max(monthly(a, "coaching"), monthly(b, "coaching")),
@@ -39,6 +41,6 @@ export function mergeFreeAiUsage(
     auto: Math.max(daily(a), daily(b)),
   };
   if (merged.auto === 0) merged.autoDay = null;
-  if (!merged.count && !merged.coaching && !merged.utility && !merged.auto) return null;
+  if (!merged.reviewUsed && !merged.count && !merged.coaching && !merged.utility && !merged.auto) return null;
   return merged;
 }

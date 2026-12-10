@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Brain, ArrowCounterClockwise, TrendUp, MagnifyingGlass, Trophy, Warning, Target } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -331,7 +332,7 @@ function SampleAnalysisPreview() {
 export function AIAnalysis({ trades, embedded = false, setupLayout = 'split', reportDesign = false, hideReportHeading = false }: AIAnalysisProps) {
   const { themeColors, alpha } = useThemePresets();
   const { getCurrencySymbol } = useSettings();
-  const { hasAIAccess, updateFreeAiQuota } = useProStatus();
+  const { isPro, hasAIAnalysisAccess, freeAiQuota, updateFreeAiQuota } = useProStatus();
   const { user, isDemo } = useAuth();
   const { activeAccount, isAllAccounts, allAccountsCurrency } = useAccounts();
   // Cache per scope: the combined view analyzes a different trade set than the
@@ -359,10 +360,13 @@ export function AIAnalysis({ trades, embedded = false, setupLayout = 'split', re
     }
     // Account-scoped: switching accounts must never keep showing the previous
     // account's analysis, so a missing cache clears the panel.
-    const cached = getCachedAnalysis(user?.uid ?? null, cacheAccountId);
+    const saved = freeAiQuota?.review?.saved;
+    const cached = saved && saved.scopeId === (cacheAccountId ?? '')
+      ? { ...saved, usage: { used: 1, limit: 1, remaining: 0 } }
+      : getCachedAnalysis(user?.uid ?? null, cacheAccountId);
     setResult(cached);
     if (cached) setPeriod(cached.period);
-  }, [isDemo, user?.uid, cacheAccountId]);
+  }, [isDemo, user?.uid, cacheAccountId, freeAiQuota?.review?.saved]);
 
   useEffect(() => {
     if (meta?.freeUsage) updateFreeAiQuota(meta.freeUsage);
@@ -381,7 +385,7 @@ export function AIAnalysis({ trades, embedded = false, setupLayout = 'split', re
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meta?.usage]);
 
-  if (!hasAIAccess && !result?.analysis && !isStreaming) {
+  if (!hasAIAnalysisAccess && !result?.analysis && !isStreaming) {
     return (
       <Card>
         <ProGate featureName="AI Trade Analysis">
@@ -394,7 +398,7 @@ export function AIAnalysis({ trades, embedded = false, setupLayout = 'split', re
   const filteredTrades = filterTrades(trades, period);
 
   const handleAnalyze = async () => {
-    if (!hasAIAccess) return;
+    if (!hasAIAnalysisAccess) return;
     // Demo mode never calls the backend — re-show the pre-built analysis.
     if (isDemo) {
       setResult({
@@ -417,11 +421,13 @@ export function AIAnalysis({ trades, embedded = false, setupLayout = 'split', re
     // Most recent trades first, capped — see MAX_ANALYSIS_TRADES.
     const payloadTrades = [...filteredTrades]
       .sort((a, b) => new Date(b.exitTime).getTime() - new Date(a.exitTime).getTime())
-      .slice(0, MAX_ANALYSIS_TRADES);
+      .slice(0, isPro ? MAX_ANALYSIS_TRADES : 50);
 
     try {
       const analysis = await startStream('analysis', {
         currency: getCurrencySymbol(),
+        period,
+        scopeId: cacheAccountId ?? '',
         trades: payloadTrades.map(t => ({
           symbol: t.symbol,
           side: t.side,
@@ -488,9 +494,9 @@ export function AIAnalysis({ trades, embedded = false, setupLayout = 'split', re
             {result && !isStreaming && (
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground px-2 py-1 rounded-full bg-muted">
-                  {result.usage.remaining}/{result.usage.limit} remaining
+                  {isPro ? `${result.usage.remaining}/${result.usage.limit} remaining` : 'Saved review'}
                 </span>
-                <Button
+                {hasAIAnalysisAccess ? <Button
                   variant="outline"
                   size="sm"
                   onClick={() => {
@@ -500,12 +506,15 @@ export function AIAnalysis({ trades, embedded = false, setupLayout = 'split', re
                 >
                   <ArrowCounterClockwise className="mr-1.5 h-3.5 w-3.5" />
                   New
-                </Button>
+                </Button> : <Link to="/pricing" className="text-sm font-medium underline" onClick={() => trackEvent('free_review_upgrade_clicked')}>Continue with Pro</Link>}
               </div>
             )}
           </div>
         </CardHeader>}
         <CardContent className={embedded ? "px-0 pb-0 sm:px-0 sm:pb-0" : undefined}>
+          {!isPro && <p className="mb-3 text-sm text-muted-foreground">{freeAiQuota?.review?.saved
+            ? 'Your free review is saved. Further reviews, coach chat and automatic tips require Pro.'
+            : 'One free review per account — no monthly refill. Further reviews require Pro.'}</p>}
           {!result && !isStreaming && !streamText ? (
             <div className={setupLayout === 'stacked' ? "space-y-5" : embedded ? "grid gap-5 border-t pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start" : "space-y-5"}>
               {!embedded && <p className="text-sm text-muted-foreground">
@@ -546,12 +555,12 @@ export function AIAnalysis({ trades, embedded = false, setupLayout = 'split', re
                   className={setupLayout === 'stacked' ? "order-last text-primary-foreground sm:justify-self-end" : "text-primary-foreground"}
                 >
                   <Brain className="mr-2 h-4 w-4" />
-                  Analyse My Trades
+                  {isPro ? 'Analyse My Trades' : 'Get My Free Review'}
                 </Button>
                 <span className={setupLayout === 'stacked' ? "text-xs text-muted-foreground" : embedded ? "text-xs text-muted-foreground sm:col-span-2" : "text-xs text-muted-foreground sm:ml-1"} style={{ fontVariantNumeric: 'tabular-nums' }}>
                   {filteredTrades.length} trade{filteredTrades.length !== 1 ? 's' : ''} in this period
                   {filteredTrades.length < 3 && ' — need at least 3'}
-                  {filteredTrades.length > MAX_ANALYSIS_TRADES && ` — the ${MAX_ANALYSIS_TRADES} most recent are analysed`}
+                  {filteredTrades.length > (isPro ? MAX_ANALYSIS_TRADES : 50) && ` — the ${isPro ? MAX_ANALYSIS_TRADES : 50} most recent are analysed`}
                 </span>
               </div>
             </div>

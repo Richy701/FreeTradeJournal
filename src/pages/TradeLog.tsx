@@ -150,7 +150,7 @@ export default function TradeLog() {
   const { mode: pnlMode, formatPnl } = usePnlDisplay();
   const { user, isDemo } = useAuth();
   const demoGuard = useDemoGuard();
-  const { isPro, hasUtilityAIAccess } = useProStatus();
+  const { isPro, hasAIAccess } = useProStatus();
   // Freshly imported trades queued for the AI first-read dialog
   const [importInsightTrades, setImportInsightTrades] = useState<any[] | null>(null);
   const [importSummary, setImportSummary] = useState<ImportSummary | null>(null);
@@ -1021,7 +1021,7 @@ export default function TradeLog() {
         duration: 6000,
       }
     );
-    if (newTrades.length >= 10 && hasUtilityAIAccess && !isDemo) setImportInsightTrades(newTrades);
+    if (newTrades.length >= 10 && hasAIAccess && !isDemo) setImportInsightTrades(newTrades);
   };
 
   const handleCsvDrop = async (event: React.DragEvent<HTMLDivElement>) => {
@@ -1083,7 +1083,7 @@ export default function TradeLog() {
 
           // The activation moment: stream an AI first-read of a meaningful import.
           // When it shows, hold the feedback toast — one ask at a time.
-          const showInsight = newTrades.length >= 10 && hasUtilityAIAccess && !isDemo;
+          const showInsight = newTrades.length >= 10 && hasAIAccess && !isDemo;
           if (showInsight) setImportInsightTrades(newTrades);
 
           if (newTrades.length >= 5 && !showInsight) {

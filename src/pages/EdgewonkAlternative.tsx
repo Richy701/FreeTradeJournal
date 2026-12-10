@@ -13,7 +13,7 @@ const COMPARISON_ROWS = [
   { label: 'Monthly billing option', ftj: 'Yes — $12.99/month', other: 'No — $197 paid upfront per term' },
   { label: 'Annual price', ftj: '$99.99/year', other: '$197/year term' },
   { label: 'Free trial', ftj: 'Free plan instead — no time limit', other: 'None — 14-day money-back guarantee instead' },
-  { label: 'AI coaching', ftj: 'Included — free plan gets 20 analyses/month', other: 'Statistics-based analytics' },
+  { label: 'AI coaching', ftj: 'Included with Pro', other: 'Statistics-based analytics' },
   { label: 'Prop-firm evaluation tracker', ftj: 'Built in (PropTracker)', other: 'Not a dedicated feature' },
   { label: 'Trade import', ftj: 'CSV/Excel from any broker', other: 'Broker import templates' },
 ];
@@ -54,7 +54,7 @@ const SWITCH_STEPS = [
 ];
 
 const FAQS = [
-  { question: 'Is FreeTradeJournal really free?', answer: 'Yes. The free plan includes unlimited trade logging, dashboard analytics over your last 30 days, up to 20 journal entries, two trading accounts, CSV/Excel import and export, and 20 AI coaching analyses per month. No credit card required. Pro ($12.99/month or $99.99/year) removes the limits and adds cloud sync.' },
+  { question: 'Is FreeTradeJournal really free?', answer: 'Yes. The free plan includes unlimited trade logging, dashboard analytics over your last 30 days, up to 20 journal entries, two trading accounts, and CSV/Excel import and export. No credit card required. Pro ($12.99/month or $99.99/year) adds personalised AI coaching, full analytics history, unlimited journal entries and accounts, and cloud sync.' },
   { question: 'How does the price compare to Edgewonk?', answer: 'Edgewonk is $197 paid upfront for a fixed term, with no free version and no monthly option. FreeTradeJournal is free to start, $12.99/month if you want Pro, or $99.99/year — about half Edgewonk\'s price, with a free plan you can use before paying anything.' },
   { question: 'Does Edgewonk have a free trial?', answer: 'No. Edgewonk has no free plan and no time-limited trial — you pay $197 upfront and have a 14-day money-back window. FreeTradeJournal has a free plan with no expiry instead, so you can use it as long as you need before deciding.' },
   { question: 'What is the Edgewonk Tiltmeter?', answer: 'The Tiltmeter is Edgewonk\'s discipline-tracking system. It scores your trades against your own defined rules to measure how emotionally consistent your trading is over time. FreeTradeJournal\'s AI coach flags similar patterns — revenge trading, overtrading after a loss — but Edgewonk\'s Tiltmeter is a more structured dedicated tool for this.' },

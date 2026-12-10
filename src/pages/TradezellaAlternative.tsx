@@ -15,14 +15,14 @@ const COMPARISON_ROWS = [
   { label: 'Top-tier price', ftj: '$99.99/year — one Pro tier, everything included', other: '$891/year (Ultra)' },
   { label: 'Free trial on paid plan', ftj: 'None — free plan instead', other: 'See tradezella.com' },
   { label: 'Trade import', ftj: 'CSV/Excel from any broker', other: 'Automatic broker sync' },
-  { label: 'AI coaching on the free plan', ftj: 'Yes — 20 analyses/month', other: 'No free plan' },
+  { label: 'Free AI review', ftj: 'One review, once per account', other: 'No free plan' },
   { label: 'Prop-firm evaluation tracker', ftj: 'Built in (PropTracker)', other: 'Not a dedicated feature' },
 ];
 
 const FTJ_WINS = [
   { title: 'A real free plan', desc: 'Unlimited trade logging, dashboard analytics, goals, and CSV import without paying anything or entering a card. TradeZella has no free plan — the cheapest way in is $35/month.' },
   { title: 'A third of the price', desc: 'FreeTradeJournal Pro is $12.99/month or $99.99/year. TradeZella starts at $35/month, and its new Ultra tier is $99/month — more per month than FreeTradeJournal Pro costs per year.' },
-  { title: 'AI coaching from day one', desc: 'Trade reviews, journal feedback, and goal coaching are built in, with 20 free AI analyses every month before you pay a cent.' },
+  { title: 'AI coaching with Pro', desc: 'Pro includes trade reviews, journal feedback, automatic coaching tips, and goal coaching for $12.99/month or $99.99/year.' },
   { title: 'Prop-firm tracking built in', desc: 'PropTracker monitors evaluation progress, drawdown limits, and daily loss across FTMO, Apex, Topstep, and other firms. If you trade funded accounts, this is a first-class feature, not an afterthought.' },
   { title: 'One plan, everything included', desc: 'There is one Pro tier. You never have to work out which features sit behind Essential, Pro, or Ultra.' },
 ];
@@ -35,8 +35,8 @@ const OTHER_WINS = [
 
 const WHO_FTJ = [
   { title: 'You trade prop firm evaluations', desc: 'PropTracker is built specifically for FTMO, Apex, Topstep, and other firms. It tracks your drawdown, daily loss limit, and evaluation progress in real time alongside your journal. TradeZella has no equivalent dedicated tool.' },
-  { title: 'You want to start without paying', desc: 'The free plan has no expiry. Log trades, run analytics, get AI coaching — all without a card. If you decide journaling is worth paying for, Pro is there. If you stop trading for a month, you lose nothing.' },
-  { title: 'You want AI coaching without a tier wall', desc: 'FreeTradeJournal includes AI trade reviews and coaching on every plan — including 20 free analyses a month on the free one. The AI reads your journal entries and flags patterns like revenge trading or sizing inconsistencies in plain English.' },
+  { title: 'You want to start without paying', desc: 'The free plan has no expiry. Log trades and review your last 30 days of analytics without a card. If you decide journaling is worth paying for, Pro is there. If you stop trading for a month, you lose nothing.' },
+  { title: 'You want AI coaching in one Pro plan', desc: 'FreeTradeJournal Pro includes AI trade reviews and coaching for $12.99/month or $99.99/year. The AI reads your journal entries and flags patterns like revenge trading or sizing inconsistencies in plain English.' },
   { title: 'You trade across multiple brokers or switch brokers often', desc: 'CSV import works with every broker that can export a spreadsheet. You are never dependent on a supported-broker list, and switching brokers does not break your import setup.' },
 ];
 
@@ -55,7 +55,7 @@ const SWITCH_STEPS = [
 ];
 
 const FAQS = [
-  { question: 'Is FreeTradeJournal really free?', answer: 'Yes. The free plan includes unlimited trade logging, dashboard analytics over your last 30 days, up to 20 journal entries, two trading accounts, CSV/Excel import and export, and 20 AI coaching analyses per month. No credit card required. Pro ($12.99/month or $99.99/year) removes the limits and adds cloud sync.' },
+  { question: 'Is FreeTradeJournal really free?', answer: 'Yes. The free plan includes unlimited trade logging, dashboard analytics over your last 30 days, up to 20 journal entries, two trading accounts, and CSV/Excel import and export. No credit card required. Pro ($12.99/month or $99.99/year) adds personalised AI coaching, full analytics history, unlimited journal entries and accounts, and cloud sync.' },
   { question: 'How much cheaper is FreeTradeJournal than TradeZella?', answer: 'TradeZella starts at $35/month (or $315/year) and goes up to $99/month for Ultra. FreeTradeJournal Pro is $12.99/month or $99.99/year — roughly a third of TradeZella\'s cheapest plan, and there is a free plan TradeZella does not offer.' },
   { question: 'Did TradeZella raise its prices?', answer: 'Yes. In July 2026 TradeZella restructured to three paid tiers — Essential ($35/month), Pro ($59/month), and Ultra ($99/month) — and removed the lower-priced plans that were previously available. The cheapest way into TradeZella is now $35/month.' },
   { question: 'Is there a TradeZella free trial in 2026?', answer: 'TradeZella does not currently offer a free plan or a standard time-limited free trial — check tradezella.com for the latest. FreeTradeJournal has a free plan with no expiry instead of a trial, so you can use it for as long as you need before deciding.' },
@@ -98,7 +98,7 @@ export default function TradezellaAlternative() {
                 TradeZella is the best-known paid trading journal. It earned that with automatic broker sync, backtesting tools, and strong marketing. It is a good product — and since July 2026 it costs $35/month for the cheapest plan, $59/month for Pro, or $99/month for the new Ultra tier.
               </p>
               <p>
-                FreeTradeJournal does the core job — logging trades, analytics, journaling, and coaching — with a free plan that stays free, and a single Pro tier at $12.99/month or $99.99/year. If you trade prop-firm evaluations, it also tracks your drawdown and eval progress, which TradeZella does not treat as a dedicated feature.
+                FreeTradeJournal does the core job — logging trades, analytics, and journaling — with a free plan that stays free, and personalised AI coaching in a single Pro tier at $12.99/month or $99.99/year. If you trade prop-firm evaluations, it also tracks your drawdown and eval progress, which TradeZella does not treat as a dedicated feature.
               </p>
               <p>
                 Below is the honest breakdown: where you save money, and where TradeZella is still genuinely ahead.

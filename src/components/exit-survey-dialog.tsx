@@ -38,7 +38,7 @@ const EXIT_REASONS: ExitReason[] = [
     value: 'too_expensive',
     label: 'Too expensive',
     followUp: 'What would a fair price be?',
-    save: 'You never need to delete your account to stop paying — cancel in Settings under Subscription and the free plan keeps your journal, trade log, and monthly AI queries. Your data stays.',
+    save: 'You never need to delete your account to stop paying — cancel in Settings under Subscription and the free plan keeps your journal and trade log. Your data stays.',
   },
   {
     value: 'missing_features',

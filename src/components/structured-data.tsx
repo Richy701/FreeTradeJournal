@@ -320,7 +320,7 @@ export function StructuredData({ type = 'WebPage', title, description }: Structu
         "@context": "https://schema.org",
         "@type": "WebPage",
         "name": "Free Online Trading Journal - No Download Required",
-        "description": "Free online trading journal that works in your browser. No download, no spreadsheet. Log trades, track P&L, and get AI coaching.",
+        "description": "Free online trading journal that works in your browser. No download, no spreadsheet. Log trades and track P&L for free. Pro adds personalised AI coaching.",
         "url": `${baseUrl}${currentPath}`,
         "breadcrumb": {
           "@type": "BreadcrumbList",

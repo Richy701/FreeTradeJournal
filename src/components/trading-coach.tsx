@@ -11,10 +11,8 @@ import { Lightbulb, ChartLineUp, Warning, Trophy, TrendUp, TrendDown, Brain, Hea
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { useProStatus } from '@/contexts/pro-context'
-import { Link } from 'react-router-dom'
-import { Sparkle } from '@phosphor-icons/react'
 import { trackEvent } from '@/lib/analytics'
-import { isAutoAiPausedError } from '@/lib/ai-quota'
+import { ProGate } from '@/components/pro-gate'
 import { useStreamingAI } from '@/hooks/use-streaming-ai'
 import { useUserStorage } from '@/utils/user-storage'
 import { buildSessionReview } from '@/lib/session-review'
@@ -413,19 +411,22 @@ const TIP_SEVERITY_ORDER: Record<string, number> = {
 const AI_COACH_CACHE_KEY = 'ftj-ai-coaching-tips'
 const AI_COACH_TTL = 24 * 60 * 60 * 1000 // 24h
 
-export function TradingCoach({ onChooseFocus, dashboard = false, workspace = false }: { onChooseFocus?: (message: string) => void; dashboard?: boolean; workspace?: boolean } = {}) {
+type TradingCoachProps = { onChooseFocus?: (message: string) => void; dashboard?: boolean; workspace?: boolean }
+
+export function TradingCoach(props: TradingCoachProps = {}) {
+  return <ProGate featureName="Coach FTJ"><TradingCoachContent {...props} /></ProGate>
+}
+
+function TradingCoachContent({ onChooseFocus, dashboard = false, workspace = false }: TradingCoachProps) {
   const briefing = dashboard || workspace
   const { user } = useAuth()
   const { themeColors, alpha } = useThemePresets()
   const { getCurrencySymbol, formatCurrency } = useSettings()
   const { getTrades, isDemo } = useDemoData()
-  const { isPro, hasAIAccess, hasAutoAIAccess, freeAiQuota, updateFreeAiQuota } = useProStatus()
+  const { hasAIAccess, hasAutoAIAccess, updateFreeAiQuota } = useProStatus()
   const userStorage = useUserStorage()
   const [aiTips, setAiTips] = useState<any[] | null>(null)
   const [aiLoading, setAiLoading] = useState(false)
-  // Free daily cap on automatic AI hit: the client tips below are the
-  // fallback, and the card says so instead of swapping silently.
-  const [autoAiPaused, setAutoAiPaused] = useState(false)
   // User-scoped (raw localStorage survived logout, leaking one user's coach
   // state to the next login on a shared browser). Legacy raw keys are read as
   // a fallback once and migrated on the next write.
@@ -1072,10 +1073,8 @@ export function TradingCoach({ onChooseFocus, dashboard = false, workspace = fal
           setAiTips(tipsWithKeys)
           setAICache(AI_COACH_CACHE_KEY, { fp: tradeFingerprint, tips: tipsWithKeys })
         }
-        setAutoAiPaused(false)
       } catch (err) {
         // Fall back to client-side tips; only the daily cap gets a notice
-        if (isAutoAiPausedError(err)) setAutoAiPaused(true)
       } finally {
         setAiLoading(false)
       }
@@ -1562,13 +1561,6 @@ export function TradingCoach({ onChooseFocus, dashboard = false, workspace = fal
           <PaperPlaneTilt className="h-4 w-4" />
         </Button>
       </form>
-      {/* freeAiQuota is null for Pro/demo, so this only renders for
-          free users — no more hitting the wall with zero warning. */}
-      {freeAiQuota && (
-        <p className="text-xs text-muted-foreground">
-          {freeAiQuota.remaining} of {freeAiQuota.limit} free AI coaching runs left this month
-        </p>
-      )}
 
     </>
   )
@@ -1759,18 +1751,7 @@ export function TradingCoach({ onChooseFocus, dashboard = false, workspace = fal
                 </p>
               )}
 
-              {autoAiPaused && !isPro && !aiTips && (
-                <p className="border-t pt-3 text-xs text-muted-foreground">
-                  Today's AI read is used up, so these are the standard tips. Pro reads every trade, all day.{' '}
-                  <Link
-                    to="/pricing"
-                    onClick={() => trackEvent('pro_gate_cta_clicked', { feature: 'Coach FTJ', source: 'auto_ai_paused' })}
-                    className="font-medium text-foreground underline underline-offset-2 hover:opacity-80"
-                  >
-                    Get Pro
-                  </Link>
-                </p>
-              )}
+
             </>
           )}
           </div>
@@ -1805,9 +1786,7 @@ export function TradingCoach({ onChooseFocus, dashboard = false, workspace = fal
                 <span className="space-y-1">
                   <span className="block text-base font-semibold">Ask Coach FTJ</span>
                   <span className="block text-xs font-normal text-muted-foreground">
-                    {freeAiQuota
-                      ? `${freeAiQuota.remaining} of ${freeAiQuota.limit} free AI coaching runs left this month`
-                      : 'Ask a question about your trading'}
+                    Ask a question about your trading
                   </span>
                 </span>
               </AccordionTrigger>
@@ -1839,30 +1818,7 @@ export function TradingCoach({ onChooseFocus, dashboard = false, workspace = fal
       ))}
       </div>
 
-      {/* Free quota exhausted: keep an upgrade path where the chat was,
-          instead of the section silently disappearing */}
-      {!hasAIAccess && freeAiQuota && freeAiQuota.remaining === 0 && (
-        <Card>
-          <CardContent className="pt-6 sm:pt-6">
-            <div className="flex flex-col items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-4 text-center">
-              <p className="text-sm font-medium">
-                You've used all {freeAiQuota.limit} free AI coaching runs this month
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Upgrade to Pro to keep chatting with Coach FTJ, or your quota resets next month.
-              </p>
-              <Link
-                to="/pricing"
-                onClick={() => trackEvent('pro_gate_cta_clicked', { feature: 'Coach FTJ', source: 'quota_exhausted' })}
-                className="mt-1 inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-black text-xs font-semibold px-4 py-2 rounded-lg transition-colors duration-150 shadow-sm"
-              >
-                <Sparkle className="h-3.5 w-3.5" />
-                Get Unlimited AI
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+
     </>
   )
 

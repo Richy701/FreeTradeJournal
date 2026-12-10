@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useProStatus } from '@/contexts/pro-context'
+import { ProGate } from '@/components/pro-gate'
 import { useAuth } from '@/contexts/auth-context'
 import { useDemoData } from '@/hooks/use-demo-data'
 import { useThemePresets } from '@/contexts/theme-presets'
@@ -52,6 +54,7 @@ function computeStats(trades: Trade[], instrument: string) {
 
 export function PositionCheckAi({ payload, instrument }: PositionCheckAiProps) {
   const { user, isDemo } = useAuth()
+  const { hasAIAccess } = useProStatus()
   const { getTrades } = useDemoData()
   const { themeColors, alpha } = useThemePresets()
   const [result, setResult] = useState<string | null>(null)
@@ -65,7 +68,7 @@ export function PositionCheckAi({ payload, instrument }: PositionCheckAiProps) {
   }, [user, isDemo, getTrades, instrument])
 
   const runCheck = async () => {
-    if (!payload) return
+    if (!payload || !hasAIAccess) return
     setLoading(true)
     setError('')
     setResult(null)
@@ -81,6 +84,8 @@ export function PositionCheckAi({ payload, instrument }: PositionCheckAiProps) {
       setLoading(false)
     }
   }
+
+  if (user && !isDemo && !hasAIAccess) return <ProGate featureName="AI Risk Check"><div /></ProGate>
 
   return (
     <div className="rounded-xl border bg-card/50 p-4">

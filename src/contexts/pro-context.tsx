@@ -8,13 +8,17 @@ import { toast } from 'sonner';
 import { UserStorage } from '@/utils/user-storage';
 import type { SubscriptionInfo } from '@/types/subscription';
 
-// Free-tier AI allowance as the server reports it (getFreeAIQuota / the
-// freeUsage block on every AI response). Top-level numbers are the COACHING
-// allowance — the one users are gated on. `utility` covers import first-read.
-// Auto-fired features (coach tips, journal prompts, risk alerts, on-save
-// coach) are capped per day on the server and are not the user's credits, so
-// they have no client-side counter.
+// Legacy quota response retained for older clients. Coaching and post-import
+// reviews now require Pro; screenshot imports have their own separate quota.
+export interface SavedFreeReview {
+  analysis: string;
+  timestamp: number;
+  period: 'recent' | 'last30' | 'all';
+  scopeId: string;
+  tradeCount: number;
+}
 export interface FreeAIQuota {
+  review?: { remaining: number; saved: SavedFreeReview | null };
   used: number;
   limit: number;
   remaining: number;
@@ -30,12 +34,14 @@ interface ProContextType {
   isLoading: boolean;
   subscription: SubscriptionInfo | null;
   openCheckout: (priceId: string) => void;
-  /** Coaching AI (analysis, review, chat, goal coach…): Pro, demo, or free coaching runs left. */
+  /** Personalised coaching requires Pro; demo uses pre-written responses. */
   hasAIAccess: boolean;
-  /** Utility AI (import first-read): Pro, demo, or free import reads left. */
+  /** One lifetime analysis sample; never grants access to other coaching. */
+  hasAIAnalysisAccess: boolean;
+  /** Legacy alias for post-import AI reviews, which also require Pro. */
   hasUtilityAIAccess: boolean;
   /** Auto-fired AI (coach tips, journal prompts, risk alerts, on-save coach):
-   * any signed-in user once Pro status has resolved — the server caps it per day. */
+   * Pro only, with the existing per-feature daily limits. */
   hasAutoAIAccess: boolean;
   freeAiQuota: FreeAIQuota | null;
   updateFreeAiQuota: (quota: FreeAIQuota) => void;
@@ -61,8 +67,8 @@ const PRO_CACHE_KEY = 'proStatus';
 const ENTITLEMENT_CACHE_KEY = 'proEntitlements';
 const FREE_AI_CACHE_KEY = 'freeAiQuota';
 // Mirrors FREE_AI_LIMITS.coaching in functions/src/index.ts.
-const FREE_AI_COACHING_LIMIT = 5;
-const FREE_AI_UTILITY_LIMIT = 20;
+const FREE_AI_COACHING_LIMIT = 0;
+const FREE_AI_UTILITY_LIMIT = 0;
 const FRESH_FREE_AI_QUOTA: FreeAIQuota = {
   used: 0, limit: FREE_AI_COACHING_LIMIT, remaining: FREE_AI_COACHING_LIMIT,
   utility: { used: 0, limit: FREE_AI_UTILITY_LIMIT, remaining: FREE_AI_UTILITY_LIMIT },
@@ -128,25 +134,12 @@ export function ProProvider({ children }: ProProviderProps) {
   const [isDev, setIsDev] = useState<boolean>(cachedEntitlements.dev === true);
   const [isLoading, setIsLoading] = useState(!cachedSub && !!uid && !isDemo);
 
-  const [freeAiQuota, setFreeAiQuota] = useState<FreeAIQuota | null>(() => {
-    if (!uid) return null;
-    const cached = UserStorage.getItem(uid, FREE_AI_CACHE_KEY);
-    if (!cached) return FRESH_FREE_AI_QUOTA;
-    try {
-      const parsed = JSON.parse(cached);
-      const currentMonth = new Date().toISOString().slice(0, 7);
-      // A cache from the old single-counter scheme (limit 20) is not comparable;
-      // start fresh and let the server refresh below correct it.
-      if (parsed.month !== currentMonth || parsed.quota?.limit !== FREE_AI_COACHING_LIMIT) {
-        return FRESH_FREE_AI_QUOTA;
-      }
-      return parsed.quota as FreeAIQuota;
-    } catch {
-      return FRESH_FREE_AI_QUOTA;
-    }
-  });
+  const [freeAiQuota, setFreeAiQuota] = useState<FreeAIQuota | null>(null);
+  const [quotaUid, setQuotaUid] = useState(uid);
 
-  const updateFreeAiQuota = useCallback((quota: FreeAIQuota) => {
+  const updateFreeAiQuota = useCallback((reported: FreeAIQuota) => {
+    const quota: FreeAIQuota = { ...reported, limit: 0, remaining: 0, utility: { used: reported.utility?.used ?? 0, limit: 0, remaining: 0 } };
+    setQuotaUid(uid);
     setFreeAiQuota(quota);
     if (uid) {
       const currentMonth = new Date().toISOString().slice(0, 7);
@@ -154,9 +147,7 @@ export function ProProvider({ children }: ProProviderProps) {
     }
   }, [uid]);
 
-  // The server denied an AI call for quota: this tab's cached quota was stale.
-  // Mark it exhausted so hasAIAccess flips off and every auto-firing feature
-  // (risk alerts, coach tips, journal prompts) stops asking until next month.
+  // Normalise legacy quota-denial events. Access itself depends only on Pro.
   useEffect(() => {
     const onExhausted = () => {
       setFreeAiQuota((prev) => {
@@ -250,9 +241,8 @@ export function ProProvider({ children }: ProProviderProps) {
     };
   }, [uid, isDemo]);
 
-  // Server is the source of truth for the free AI quota — the local cache is
-  // optimistic and starts fresh on a new device/month, so a new session could
-  // show a full quota to a user with none left until their next call fails.
+  // Lifetime review access is loaded from the server, never inferred from old
+  // monthly credits or a new browser. Paid coaching remains a separate flag.
   useEffect(() => {
     if (!uid || isDemo || isLoading) return;
     if (isActivePro(subscription) || isFutureIso(referralProExpiresAt) || isFutureIso(trialProExpiresAt)) return;
@@ -270,7 +260,7 @@ export function ProProvider({ children }: ProProviderProps) {
     })();
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uid, isDemo, isLoading]);
+  }, [uid, isDemo, isLoading, subscription, referralProExpiresAt, trialProExpiresAt]);
 
   const handleOpenCheckout = useCallback(
     async (priceId: string) => {
@@ -322,8 +312,9 @@ export function ProProvider({ children }: ProProviderProps) {
   // the useStreamingAI hook and PropTracker AI handler serve canned sample
   // responses (src/lib/demo-ai.ts) instead. Components that auto-fetch when
   // hasAIAccess is true therefore auto-show sample output in demo.
-  const hasAIAccess = isDemo || isPro || (freeAiQuota !== null && freeAiQuota.remaining > 0);
-  const hasUtilityAIAccess = isDemo || isPro || (freeAiQuota !== null && (freeAiQuota.utility?.remaining ?? FREE_AI_UTILITY_LIMIT) > 0);
+  const hasAIAccess = isPro;
+  const hasAIAnalysisAccess = isPro || (!!uid && quotaUid === uid && freeAiQuota?.review?.remaining === 1);
+  const hasUtilityAIAccess = isPro;
 
   // Before auth resolves, uid is null and the state above reads "not loading,
   // not Pro" — which painted the free UI for a frame on every reload. For a
@@ -331,9 +322,8 @@ export function ProProvider({ children }: ProProviderProps) {
   // don't wait, so the logged-out landing page stays instant.)
   const authPending = authLoading && hadSession && !isDemo;
   const effectiveLoading = isLoading || authPending;
-  // Auto-fired features are the app's calls, not the user's credits: on once
-  // we know who the user is. (Demo shows canned output; see hasAIAccess.)
-  const hasAutoAIAccess = isDemo || isPro || (!!uid && !effectiveLoading);
+  // Automatic tips have the same Pro requirement as requested coaching.
+  const hasAutoAIAccess = isPro;
 
   const value: ProContextType = useMemo(() => ({
     isPro,
@@ -342,12 +332,13 @@ export function ProProvider({ children }: ProProviderProps) {
     subscription,
     openCheckout: handleOpenCheckout,
     hasAIAccess,
+    hasAIAnalysisAccess,
     hasUtilityAIAccess,
     hasAutoAIAccess,
-    freeAiQuota: isPro || isDemo ? null : freeAiQuota,
+    freeAiQuota: isPro || isDemo || quotaUid !== uid ? null : freeAiQuota,
     updateFreeAiQuota,
     trialEndsAt,
-  }), [isPro, isDev, isDemo, effectiveLoading, subscription, handleOpenCheckout, hasAIAccess, hasUtilityAIAccess, hasAutoAIAccess, freeAiQuota, updateFreeAiQuota, trialEndsAt]);
+  }), [isPro, isDev, isDemo, effectiveLoading, subscription, handleOpenCheckout, hasAIAccess, hasAIAnalysisAccess, quotaUid, uid, hasUtilityAIAccess, hasAutoAIAccess, freeAiQuota, updateFreeAiQuota, trialEndsAt]);
 
   return <ProContext.Provider value={value}>{children}</ProContext.Provider>;
 }

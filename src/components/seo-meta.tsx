@@ -14,7 +14,7 @@ interface SEOMetaProps {
 const pageMeta: Record<string, SEOMetaProps> = {
   '/': {
     title: 'Free Trading Journal — Forex, Futures & Stock Tracker (2026)',
-    description: 'Free forever, no credit card. Log trades, track P&L, get AI coaching, and import from MT4/MT5, Tradovate, or any broker CSV. Trusted by 4,000+ traders.',
+    description: 'Log trades, track P&L, and import broker CSVs for free. Pro adds personalised AI coaching. Trusted by 4,000+ traders.',
     keywords: 'free trading journal, trading journal free, best free trading journal, free day trading journal, trading journal online, free online trading journal, forex trading journal, futures trading tracker, stock trading log, prop firm dashboard, day trading journal, swing trading tracker, MetaTrader journal, trading diary, trade performance tracker, forex trade log, trading analytics, prop firm journal, trading psychology tracker, AI trading coach, AI trade analysis, AI risk alerts, online trading journal, free trading journal website, trading journal app free, trading journal software free',
     image: 'https://www.freetradejournal.com/og-image.png'
   },
@@ -133,7 +133,7 @@ const pageMeta: Record<string, SEOMetaProps> = {
   },
   '/online-trading-journal': {
     title: 'Free Online Trading Journal (2026) | No Download Required | FreeTradeJournal',
-    description: 'The best free online trading journal. Works in your browser with no download. Log trades, track P&L, get AI coaching, and import CSV from any broker. Free forever.',
+    description: 'The best free online trading journal. Works in your browser with no download. Log trades, track P&L, and import CSV from any broker for free. Pro adds personalised AI coaching.',
     keywords: 'online trading journal, free online trading journal, trading journal online, trading journal website, best free trading journal, online trade journal, web trading journal, browser trading journal, trading journal online free, free trading journal website, trading journal software free'
   },
   '/affiliate': {
@@ -143,17 +143,17 @@ const pageMeta: Record<string, SEOMetaProps> = {
   },
   '/tradezella-alternative': {
     title: 'TradeZella Alternative (2026): Free Trading Journal',
-    description: 'TradeZella starts at $35/month. FreeTradeJournal starts free with AI coaching and prop firm tracking included, and Pro is $12.99/month. Compared side by side.',
+    description: 'TradeZella starts at $35/month. FreeTradeJournal starts free with prop firm tracking. AI coaching is included in Pro at $12.99/month. Compared side by side.',
     keywords: 'TradeZella alternative, TradeZella alternatives, free TradeZella alternative, TradeZella vs FreeTradeJournal, TradeZella pricing, TradeZella free version, trading journal like TradeZella, cheaper than TradeZella, TradeZella competitor, best trading journal 2026'
   },
   '/tradersync-alternative': {
     title: 'TraderSync Alternative (2026): Free Trading Journal',
-    description: 'TraderSync starts at $29.95/month with AI on its $49.95 tier. FreeTradeJournal includes AI on the free plan, and Pro is $12.99/month. Compared side by side.',
+    description: 'TraderSync starts at $29.95/month with AI on its $49.95 tier. FreeTradeJournal has a free plan, with AI coaching in Pro at $12.99/month. Compared side by side.',
     keywords: 'TraderSync alternative, TraderSync alternatives, free TraderSync alternative, TraderSync vs FreeTradeJournal, TraderSync pricing, TraderSync free plan, trading journal like TraderSync, cheaper than TraderSync, TraderSync competitor, best trading journal 2026'
   },
   '/edgewonk-alternative': {
     title: 'Edgewonk Alternative (2026): Free Trading Journal',
-    description: 'Edgewonk is $197 upfront with no free version. FreeTradeJournal is free to start with AI coaching and prop firm tracking, and Pro is $12.99/month.',
+    description: 'Edgewonk is $197 upfront with no free version. FreeTradeJournal is free to start with prop firm tracking. Pro adds AI coaching at $12.99/month.',
     keywords: 'Edgewonk alternative, Edgewonk alternatives, free Edgewonk alternative, Edgewonk vs FreeTradeJournal, Edgewonk pricing, Edgewonk free version, trading journal like Edgewonk, cheaper than Edgewonk, Edgewonk competitor, best trading journal 2026'
   },
   '/ftmo-review': {

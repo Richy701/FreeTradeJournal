@@ -100,6 +100,7 @@ describe('post-analysis annual offer', () => {
     act(() => root.render(<MemoryRouter><ProGate featureName="AI Trade Analysis" completedAIResult><p>Completed analysis</p></ProGate></MemoryRouter>));
     expect(container.textContent).toBe('Completed analysis');
     act(() => root.render(<MemoryRouter><ProGate featureName="AI Trade Analysis"><p>New analysis</p></ProGate></MemoryRouter>));
-    expect(container.textContent).toContain('Get Unlimited AI');
+    expect(container.textContent).toContain('View Pro Plans');
+    expect(container.textContent).not.toContain('Resets next month');
   });
 });

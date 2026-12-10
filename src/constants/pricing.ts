@@ -94,6 +94,7 @@ export const FREE_FEATURES = [
   'CSV/Excel import & export',
   'Calendar heatmap',
   'Dark mode & themes',
+  'One free AI trading review',
 ];
 
 export const PRO_FEATURES = [
@@ -114,7 +115,7 @@ export const PRO_FEATURES = [
 // Prop account limit mirrors FREE_ACCOUNT_LIMIT in pages/PropTracker.tsx and
 // the trading account limit mirrors FREE_TRADING_ACCOUNT_LIMIT in
 // contexts/account-context.tsx — keep them in step. AI is worded, not
-// numbered, because the free allowance is split across two quotas.
+// numbered for the one-time free review; ongoing coaching requires Pro.
 // Free card checklist: the free features that are not one of the limit rows.
 export const PLAN_CARD_FREE_FEATURES = [
   'Unlimited trades',
@@ -129,7 +130,7 @@ export const PLAN_LIMIT_ROWS: { feature: string; free: string; pro: string }[] =
   { feature: 'Journal entries', free: `Up to ${FREE_JOURNAL_ENTRY_LIMIT}`, pro: 'Unlimited' },
   { feature: 'Trading accounts', free: '2', pro: 'Unlimited' },
   { feature: 'Prop firm accounts', free: '1', pro: 'Unlimited' },
-  { feature: 'AI queries', free: 'Monthly allowance', pro: 'Expanded' },
+  { feature: 'AI trading reviews', free: '1 free review, once', pro: 'Included' },
 ];
 
 export const PLAN_PRO_ONLY_ROWS = [

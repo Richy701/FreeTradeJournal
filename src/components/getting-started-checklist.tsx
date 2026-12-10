@@ -52,7 +52,7 @@ function getDescription(id: string, level: ExperienceLevel | null): string {
 
 export function GettingStartedChecklist({ refreshKey = 0 }: { refreshKey?: number }) {
   const { user, isDemo } = useAuth();
-  const { isPro, hasAIAccess, freeAiQuota } = useProStatus();
+  const { hasAIAccess } = useProStatus();
   const userStorage = useUserStorage();
   const [dismissed, setDismissed] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
@@ -137,9 +137,7 @@ export function GettingStartedChecklist({ refreshKey = 0 }: { refreshKey?: numbe
       ...(hasAIAccess ? [{
         id: 'ai',
         label: 'Ask Coach FTJ',
-        description: isPro
-          ? 'Get personalised coaching based on your trading patterns.'
-          : `You have ${freeAiQuota?.limit ?? 5} free AI coaching runs every month -- try your AI trading coach.`,
+        description: 'Get personalised coaching based on your trading patterns.',
         icon: Robot,
         href: '/coach',
         done: hasUsedAiCoach,
@@ -163,7 +161,7 @@ export function GettingStartedChecklist({ refreshKey = 0 }: { refreshKey?: numbe
       localStorage.setItem(dismissKey, '1');
       setDismissed(true);
     }
-  }, [user, isDemo, isPro, userStorage, refreshKey, hasAIAccess, freeAiQuota, coachVersion]);
+  }, [user, isDemo, userStorage, refreshKey, hasAIAccess, coachVersion]);
 
   function dismiss() {
     if (!user) return;

@@ -56,6 +56,7 @@ const automation_health_1 = require("./automation-health");
 const InternalNotificationEmail_1 = require("./emails/InternalNotificationEmail");
 const WelcomeEmail_1 = require("./emails/WelcomeEmail");
 const sync_chunks_1 = require("./sync-chunks");
+const free_ai_review_1 = require("./free-ai-review");
 const free_allowance_1 = require("./free-allowance");
 const ProUpgradeEmail_1 = require("./emails/ProUpgradeEmail");
 const InactiveAccountWarningEmail_1 = require("./emails/InactiveAccountWarningEmail");
@@ -506,7 +507,7 @@ async function restoreFreeAllowances(uid, tombstone) {
         const [ai, shot] = await Promise.all([tx.get(aiRef), tx.get(shotRef)]);
         const mergedAi = (0, free_allowance_1.mergeFreeAiUsage)(ai.data(), tombstone.freeAiUsage, monthStr, todayStr);
         if (mergedAi)
-            tx.set(aiRef, mergedAi);
+            tx.set(aiRef, mergedAi, { merge: true });
         const carried = Number(tombstone.screenshotFreeUsed) || 0;
         if (carried > (Number(shot.data()?.freeUsed) || 0)) {
             tx.set(shotRef, { freeUsed: carried }, { merge: true });
@@ -3162,23 +3163,10 @@ Style rules (non-negotiable):
 // model breaks their parsers).
 const JSON_OUTPUT_TYPES = new Set(["strategy_tagger", "coaching_tips"]);
 // ─── Free-Tier AI Quota ───────────────────────────────────────
-// Three allowances, one doc (users/{uid}/meta/freeAiUsage):
-//   coaching  5 / calendar month — the user asked for insight (analysis, trade
-//             and journal review, chat, goal coach, position check, tagger…)
-//   utility  20 / calendar month — reduces the friction of getting trades in
-//             (import first read; screenshot import has its own lifetime doc,
-//             CSV mapping is Pro-only)
-//   auto      8 / UTC day        — fired by the app, not the user (dashboard
-//             coach tips, journal prompts after a save, risk alerts, on-save
-//             journal coach). Not the user's credits, just an abuse cap.
-// Until 2026-08 every feature shared one 20/month `count`; the auto features
-// burned most of it (audit: ~92% of completions), so users hit the wall
-// without ever choosing to use AI. `count` is still written (coaching +
-// utility) for anything that reads the old shape; the old value is NOT
-// carried into the class counters, so every free user starts the new scheme
-// with a full allowance.
-const FREE_AI_LIMITS = { coaching: 5, utility: 20 };
-const FREE_AI_AUTO_DAILY_LIMIT = 8;
+// Personalised coaching (manual and automatic) requires Pro. Screenshot imports keep their separate limits.
+// Keep the legacy response shape so older
+// clients learn that there are no free coaching credits to spend.
+const FREE_AI_LIMITS = { coaching: 0, utility: 0 };
 function freeQuotaSnapshot(data, monthStr, charged) {
     const sameMonth = data?.month === monthStr;
     const coaching = sameMonth ? Number(data?.coaching) || 0 : 0;
@@ -3233,7 +3221,7 @@ function entitlementTier(data) {
         return "pro";
     return "trial";
 }
-const AI_UTILITY_FEATURES = new Set(["csv_mapping", "import_insight", "screenshot_import"]);
+const AI_UTILITY_FEATURES = new Set(["csv_mapping", "screenshot_import"]);
 const AI_AUTO_FEATURES = new Set(["coaching_tips", "journal_prompts", "risk_alert"]);
 function aiFeatureClass(feature, payload) {
     if (AI_UTILITY_FEATURES.has(feature))
@@ -3274,53 +3262,11 @@ async function recordGateHit(uid, gate, tier, extra) {
     console.log(`[gate_hit] uid=${uid} gate=${gate} tier=${tier}`);
     await captureServerEvent(uid, "gate hit", { gate, tier, ...extra });
 }
-async function checkAndIncrementFreeAI(uid, feature, payload) {
-    const cls = aiFeatureClass(feature, payload);
-    const monthStr = new Date().toISOString().slice(0, 7);
-    const todayStr = new Date().toISOString().split("T")[0];
-    const freeUsageRef = db.collection("users").doc(uid).collection("meta").doc("freeAiUsage");
-    const result = await db.runTransaction(async (tx) => {
-        const snap = await tx.get(freeUsageRef);
-        const data = snap.data();
-        const sameMonth = data?.month === monthStr;
-        const coaching = sameMonth ? Number(data?.coaching) || 0 : 0;
-        const utility = sameMonth ? Number(data?.utility) || 0 : 0;
-        const count = sameMonth ? Number(data?.count) || 0 : 0;
-        const auto = data?.autoDay === todayStr ? Number(data?.auto) || 0 : 0;
-        if (cls === "auto") {
-            if (auto >= FREE_AI_AUTO_DAILY_LIMIT)
-                return { denied: "auto" };
-            const next = { month: monthStr, count, coaching, utility, autoDay: todayStr, auto: auto + 1 };
-            tx.set(freeUsageRef, next);
-            return { snapshot: freeQuotaSnapshot(next, monthStr, "auto") };
-        }
-        const current = cls === "coaching" ? coaching : utility;
-        if (current >= FREE_AI_LIMITS[cls])
-            return { denied: cls };
-        const next = {
-            month: monthStr,
-            count: count + 1,
-            coaching: cls === "coaching" ? coaching + 1 : coaching,
-            utility: cls === "utility" ? utility + 1 : utility,
-            autoDay: data?.autoDay ?? null,
-            auto: data?.autoDay === todayStr ? auto : 0,
-        };
-        tx.set(freeUsageRef, next);
-        return { snapshot: freeQuotaSnapshot(next, monthStr, cls) };
-    });
-    if (result.denied) {
-        await recordGateHit(uid, result.denied === "auto" ? "ai_auto_daily" : "ai_quota", "free", { feature, class: result.denied });
-        if (result.denied === "auto") {
-            // Not the user's credits: a 429 the auto-firing components treat as
-            // "try again tomorrow", never as "quota gone" (see lib/ai-quota.ts).
-            throw new functions.https.HttpsError("resource-exhausted", "Automatic AI suggestions are paused until tomorrow.");
-        }
-        if (result.denied === "utility") {
-            throw new functions.https.HttpsError("permission-denied", `You've used all ${FREE_AI_LIMITS.utility} free AI import reads this month. Upgrade to Pro for unlimited.`);
-        }
-        throw new functions.https.HttpsError("permission-denied", `You've used all ${FREE_AI_LIMITS.coaching} free AI coaching runs this month. Upgrade to Pro for unlimited AI coaching, analysis, and more.`);
-    }
-    return result.snapshot;
+// Every valid analysis/assist feature is personalised coaching. Screenshot
+// parsing and CSV mapping have separate endpoints and retain their own policy.
+async function denyFreeAI(uid, feature, payload) {
+    await recordGateHit(uid, "ai_pro", "free", { feature, class: aiFeatureClass(feature, payload) });
+    throw new functions.https.HttpsError("permission-denied", "Personalised AI coaching requires Pro. Upgrade for coaching, trade reviews, and automatic AI tips.");
 }
 // Best-effort refund when the AI call itself fails after quota was charged —
 // the user got nothing, so the unit shouldn't count against them.
@@ -3373,8 +3319,33 @@ exports.getFreeAIQuota = functions.https.onCall(async (_data, context) => {
     const monthStr = new Date().toISOString().slice(0, 7);
     const freeUsageRef = db.collection("users").doc(uid).collection("meta").doc("freeAiUsage");
     const snap = await freeUsageRef.get();
-    return freeQuotaSnapshot(snap.data(), monthStr);
+    const saved = await db.collection("users").doc(uid).collection("meta").doc("freeAiReview").get();
+    return { ...freeQuotaSnapshot(snap.data(), monthStr), review: { ...(0, free_ai_review_1.reviewAllowance)(snap.data()), saved: saved.data() ?? null } };
 });
+async function generateFreeAnalysis(uid, data) {
+    if (!Array.isArray(data?.trades) || data.trades.length < 3) {
+        throw new functions.https.HttpsError("invalid-argument", "Add at least 3 trades for your free review.");
+    }
+    const trades = data.trades.slice(0, 50);
+    const prompts = buildAnalysisPrompts(trades, payloadCurrency(data));
+    if (!aiClientConfigured())
+        throw new functions.https.HttpsError("internal", "AI is temporarily unavailable. Please try again.");
+    const saved = await (0, free_ai_review_1.generateLifetimeReview)(db, uid, {
+        period: ["recent", "last30", "all"].includes(data.period ?? "") ? data.period : "last30",
+        scopeId: typeof data.scopeId === "string" ? data.scopeId.slice(0, 200) : "",
+        tradeCount: trades.length,
+    }, async () => {
+        const completion = await getAIClient().chat.completions.create({
+            model: aiModelId(FEATURE_MODELS.ai_analysis),
+            messages: [{ role: "system", content: prompts.systemPrompt }, { role: "user", content: prompts.userPrompt }],
+            max_completion_tokens: completionBudget(FEATURE_MODELS.ai_analysis, 2000),
+            ...modelTuning(FEATURE_MODELS.ai_analysis, 0.7),
+        });
+        return completion.choices[0]?.message?.content ?? "";
+    });
+    await recordAiCall({ uid, feature: "ai_analysis", model: FEATURE_MODELS.ai_analysis, tier: "free", extra: { lifetime_sample: true, trades: trades.length } }).catch(console.warn);
+    return { analysis: saved.analysis, usage: { used: 1, limit: 1, remaining: 0 }, freeUsage: { ...freeQuotaSnapshot(undefined, ""), review: { remaining: 0, saved } } };
+}
 exports.analyzeTradesAI = functions.https.onCall(reported("analyzeTradesAI", async (data, context) => {
     // 1. Auth check
     if (!context.auth) {
@@ -3385,11 +3356,10 @@ exports.analyzeTradesAI = functions.https.onCall(reported("analyzeTradesAI", asy
     const userDoc = await db.collection("users").doc(uid).get();
     const userIsPro = userDoc.exists && isEntitledPro(userDoc.data());
     const tier = entitlementTier(userDoc.data());
-    let freeUsage = null;
     if (!userIsPro) {
-        freeUsage = await checkAndIncrementFreeAI(uid, "ai_analysis");
+        return generateFreeAnalysis(uid, data);
     }
-    // 3. Rate limit (Pro users only -- free tier limited by monthly quota)
+    // 3. Rate limit for Pro; free analysis returned through the lifetime sample above.
     let usedToday = 0;
     const limit = RATE_LIMITS.ai_analysis;
     if (userIsPro) {
@@ -3459,7 +3429,6 @@ exports.analyzeTradesAI = functions.https.onCall(reported("analyzeTradesAI", asy
             limit,
             remaining: limit - (usedToday + 1),
         },
-        ...(freeUsage && { freeUsage }),
     };
 }));
 // ─── CSV Column Mapping (Pro) ───────────────────────────────
@@ -4236,10 +4205,9 @@ exports.aiAssist = functions.https.onCall(reported("aiAssist", async (data, cont
         throw new functions.https.HttpsError("invalid-argument", `Unknown type: ${request.type}`);
     }
     // Free-tier check (if not Pro)
-    let freeUsage = null;
     const freeClass = aiFeatureClass(request.type, request.payload);
     if (!userIsPro) {
-        freeUsage = await checkAndIncrementFreeAI(uid, request.type, request.payload);
+        await denyFreeAI(uid, request.type, request.payload);
     }
     // 4. Check rate limit for this specific feature (Pro users only -- free tier limited by monthly quota)
     const featureType = request.type;
@@ -4323,7 +4291,6 @@ exports.aiAssist = functions.https.onCall(reported("aiAssist", async (data, cont
             limit,
             remaining: limit - (usedToday + 1),
         },
-        ...(freeUsage && { freeUsage }),
     };
 }));
 // ─── Screenshot Parser (vision model) ──────────────────────
@@ -5211,7 +5178,23 @@ exports.aiStream = functions.https.onRequest(async (req, res) => {
     const userDoc = await db.collection("users").doc(uid).get();
     const userIsPro = userDoc.exists && isEntitledPro(userDoc.data());
     const tier = entitlementTier(userDoc.data());
-    let freeUsage = null;
+    // Free reviews are saved before delivery, so a disconnected client can recover
+    // the same result without spending another model call or losing its sample.
+    if (!userIsPro && endpoint === "analysis") {
+        try {
+            const result = await generateFreeAnalysis(uid, reqData);
+            res.set("Content-Type", "text/event-stream");
+            res.set("Cache-Control", "no-cache");
+            res.write(`data: ${JSON.stringify({ text: result.analysis })}\n\n`);
+            res.write(`data: ${JSON.stringify({ done: true, usage: result.usage, freeUsage: result.freeUsage })}\n\n`);
+            res.end();
+        }
+        catch (err) {
+            const status = err?.code === "permission-denied" ? 403 : err?.code === "invalid-argument" ? 400 : err?.code === "resource-exhausted" ? 429 : 500;
+            res.status(status).json({ error: status === 500 ? "AI review failed. Please refresh to check your saved review or try again." : err.message });
+        }
+        return;
+    }
     const requestedFeature = endpoint === "analysis" ? "ai_analysis" : String(reqData?.type || "");
     const requestedPayload = endpoint === "analysis" ? undefined : reqData?.payload;
     const freeClass = aiFeatureClass(requestedFeature, requestedPayload);
@@ -5221,7 +5204,7 @@ exports.aiStream = functions.https.onRequest(async (req, res) => {
             return;
         }
         try {
-            freeUsage = await checkAndIncrementFreeAI(uid, requestedFeature, requestedPayload);
+            await denyFreeAI(uid, requestedFeature, requestedPayload);
         }
         catch (err) {
             const status = err instanceof functions.https.HttpsError && err.code === "resource-exhausted" ? 429 : 403;
@@ -5407,8 +5390,6 @@ exports.aiStream = functions.https.onRequest(async (req, res) => {
         const meta = {
             usage: { used: usedToday + 1, limit, remaining: limit - (usedToday + 1) },
         };
-        if (freeUsage)
-            meta.freeUsage = freeUsage;
         res.write(`data: ${JSON.stringify({ done: true, ...meta })}\n\n`);
         res.end();
     }

@@ -38,7 +38,7 @@ interface ImportInsightDialogProps {
 // friction right when a new user is deciding whether the product is magic.
 export function ImportInsightDialog({ open, onOpenChange, trades }: ImportInsightDialogProps) {
   const { themeColors, alpha } = useThemePresets();
-  const { updateFreeAiQuota } = useProStatus();
+  const { hasAIAccess, updateFreeAiQuota } = useProStatus();
   const { getCurrencySymbol } = useSettings();
   const { streamText, isStreaming, startStream, meta } = useStreamingAI();
   const [result, setResult] = useState<string | null>(null);
@@ -59,7 +59,7 @@ export function ImportInsightDialog({ open, onOpenChange, trades }: ImportInsigh
   }, [open]);
 
   useEffect(() => {
-    if (!open || startedRef.current || trades.length === 0) return;
+    if (!hasAIAccess || !open || startedRef.current || trades.length === 0) return;
     startedRef.current = true;
     trackEvent('ai_import_insight_started', { count: trades.length });
 
@@ -140,9 +140,11 @@ export function ImportInsightDialog({ open, onOpenChange, trades }: ImportInsigh
         // Fail quietly — the import itself succeeded; this dialog is a bonus
         onOpenChange(false);
       });
-  }, [open, trades, startStream, onOpenChange]);
+  }, [hasAIAccess, open, trades, startStream, onOpenChange]);
 
   const displayText = isStreaming ? streamText : result;
+
+  if (!hasAIAccess) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

@@ -12,7 +12,7 @@ const COMPARISON_ROWS = [
   { label: 'Free plan', ftj: 'Yes — free forever, no card', other: 'No (discontinued)' },
   { label: 'Cheapest paid plan', ftj: '$12.99/month', other: '$29.95/month (Pro)' },
   { label: 'Annual price', ftj: '$99.99/year', other: '$312.60/year (Pro)' },
-  { label: 'AI features', ftj: 'Included — free plan gets 20 analyses/month', other: 'From the $49.95/month Premium tier' },
+  { label: 'AI features', ftj: 'Included with Pro', other: 'From the $49.95/month Premium tier' },
   { label: 'Free trial', ftj: 'Free plan instead — no time limit', other: '7 days' },
   { label: 'Trade import', ftj: 'CSV/Excel from any broker', other: 'Automatic sync, hundreds of brokers' },
   { label: 'Prop-firm evaluation tracker', ftj: 'Built in (PropTracker)', other: 'Not a dedicated feature' },
@@ -20,7 +20,7 @@ const COMPARISON_ROWS = [
 
 const FTJ_WINS = [
   { title: 'A real free plan', desc: 'TraderSync discontinued its free Basic plan — the only way in now is a paid tier after a 7-day trial. FreeTradeJournal\'s free plan has no expiry: unlimited trade logging, analytics, goals, and CSV import.' },
-  { title: 'AI without the Premium tier', desc: 'TraderSync\'s AI features start on its $49.95/month Premium plan. FreeTradeJournal includes AI trade reviews and coaching on every plan — including 20 free analyses a month on the free one.' },
+  { title: 'AI without the Premium tier', desc: 'TraderSync\'s AI features start on its $49.95/month Premium plan. FreeTradeJournal includes AI trade reviews and coaching with Pro at $12.99/month or $99.99/year.' },
   { title: 'Less than half the price', desc: 'FreeTradeJournal Pro is $12.99/month or $99.99/year. TraderSync\'s cheapest tier is $29.95/month, and the features most people want it for sit on the $49.95 and $79.95 tiers.' },
   { title: 'Prop-firm tracking built in', desc: 'PropTracker monitors evaluation progress, drawdown limits, and daily loss across FTMO, Apex, Topstep, and other firms — a first-class feature for funded traders.' },
   { title: 'One plan, everything included', desc: 'No Pro/Premium/Elite ladder. One Pro tier with everything, and a free plan under it.' },
@@ -34,8 +34,8 @@ const OTHER_WINS = [
 
 const WHO_FTJ = [
   { title: 'You trade forex or futures', desc: 'FreeTradeJournal is built first for forex and futures traders. The analytics, PropTracker, and AI coaching are oriented around these instruments. TraderSync has stronger depth for stock and options traders.' },
-  { title: 'You want a free plan that actually exists', desc: 'TraderSync discontinued its free Basic plan. The only way in now is a paid subscription after a 7-day trial. FreeTradeJournal\'s free plan is permanent — log trades, run analytics, and get AI coaching with no expiry and no card.' },
-  { title: 'You need AI without paying for Premium', desc: 'On TraderSync, AI features start at the $49.95/month Premium tier. On FreeTradeJournal, AI trade reviews and journal coaching are on every plan — including 20 free analyses per month on the free one.' },
+  { title: 'You want a free plan that actually exists', desc: 'TraderSync discontinued its free Basic plan. The only way in now is a paid subscription after a 7-day trial. FreeTradeJournal\'s free plan is permanent — log trades and review your last 30 days of analytics with no expiry and no card.' },
+  { title: 'You need AI without paying for Premium', desc: 'On TraderSync, AI features start at the $49.95/month Premium tier. On FreeTradeJournal, AI trade reviews and journal coaching are included with Pro at $12.99/month or $99.99/year.' },
   { title: 'You trade prop firm evaluations', desc: 'PropTracker tracks your drawdown, daily loss limit, and evaluation progress per firm in real time. FTMO, Apex, Topstep, and other major firms are supported. TraderSync has no equivalent dedicated tool for funded account traders.' },
 ];
 
@@ -54,10 +54,10 @@ const SWITCH_STEPS = [
 ];
 
 const FAQS = [
-  { question: 'Is FreeTradeJournal really free?', answer: 'Yes. The free plan includes unlimited trade logging, dashboard analytics over your last 30 days, up to 20 journal entries, two trading accounts, CSV/Excel import and export, and 20 AI coaching analyses per month. No credit card required. Pro ($12.99/month or $99.99/year) removes the limits and adds cloud sync.' },
+  { question: 'Is FreeTradeJournal really free?', answer: 'Yes. The free plan includes unlimited trade logging, dashboard analytics over your last 30 days, up to 20 journal entries, two trading accounts, and CSV/Excel import and export. No credit card required. Pro ($12.99/month or $99.99/year) adds personalised AI coaching, full analytics history, unlimited journal entries and accounts, and cloud sync.' },
   { question: 'How does the price compare to TraderSync?', answer: 'TraderSync is $29.95/month (Pro), $49.95/month (Premium), or $79.95/month (Elite), with no free plan. FreeTradeJournal is free to start, and Pro is $12.99/month or $99.99/year with everything included.' },
   { question: 'Did TraderSync remove its free plan?', answer: 'Yes. TraderSync discontinued its free Basic plan — the only way in now is a paid subscription, with a 7-day trial available. FreeTradeJournal\'s free plan is permanent with no expiry.' },
-  { question: 'What tier do I need for AI on TraderSync?', answer: 'TraderSync\'s AI features start on the Premium tier at $49.95/month. On FreeTradeJournal, AI trade reviews and coaching are included on every plan — including 20 free analyses a month on the free plan.' },
+  { question: 'What tier do I need for AI on TraderSync?', answer: 'TraderSync\'s AI features start on the Premium tier at $49.95/month. On FreeTradeJournal, you can try one free trading review. Further AI reviews and coaching require Pro at $12.99/month or $99.99/year.' },
   { question: 'How do I switch from TraderSync to FreeTradeJournal?', answer: 'Sign up at FreeTradeJournal (no card required), then create a trading account for each broker you use. Export your trades from TraderSync or directly from your broker as a CSV. Upload the file in FreeTradeJournal\'s Import Trades section — the column-mapping step matches your column names to the right fields automatically. Your dashboard populates as soon as the import finishes.' },
   { question: 'Can I keep my trade history when I switch?', answer: 'Yes. Any broker or platform that can export a CSV will work with FreeTradeJournal\'s import. Export from TraderSync or go directly to your broker — either way, the full trade history comes across and your analytics calculate immediately.' },
   { question: 'Does FreeTradeJournal sync with my broker automatically?', answer: 'Not yet. Trades come in via CSV or Excel import from any broker, or manual entry. Automatic sync is in development.' },
@@ -97,7 +97,7 @@ export default function TradersyncAlternative() {
                 TraderSync is one of the most established trading journals, with automatic sync from hundreds of brokers and strong stock and options support. Its pricing climbs quickly though: $29.95/month for Pro, $49.95 for Premium (where the AI features start), and $79.95 for Elite. The free Basic plan was discontinued.
               </p>
               <p>
-                FreeTradeJournal covers the core job — trade logging, analytics, journaling, AI coaching — with a free plan that stays free and one Pro tier at $12.99/month or $99.99/year. AI is included everywhere, not reserved for a higher tier. And if you trade prop-firm evaluations, drawdown and eval tracking is built in.
+                FreeTradeJournal covers the core job — trade logging, analytics, and journaling — with a free plan that stays free. Personalised AI coaching is included in Pro at $12.99/month or $99.99/year. And if you trade prop-firm evaluations, drawdown and eval tracking is built in.
               </p>
               <p>
                 Here is the honest breakdown of where each one wins.

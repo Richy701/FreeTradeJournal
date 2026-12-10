@@ -179,7 +179,7 @@ const COMPETITORS: { name: string; logo: string; freePlan: string; cheapest: str
 const FAQS: { q: string; a: string; lifetime?: boolean }[] = [
   {
     q: 'What do I get on the free plan, and for how long?',
-    a: `The free plan does not expire and needs no card. You can log unlimited trades, import from CSV or Excel, and use goals, risk rules and the calendar heatmap. The limits are dashboard analytics over the last ${FREE_ANALYTICS_WINDOW_DAYS} days, up to ${FREE_JOURNAL_ENTRY_LIMIT} journal entries, 2 trading accounts, 1 prop firm account and a monthly allowance of AI queries.`,
+    a: `The free plan does not expire and needs no card. You can log unlimited trades, import from CSV or Excel, and use goals, risk rules and the calendar heatmap. The limits are dashboard analytics over the last ${FREE_ANALYTICS_WINDOW_DAYS} days, up to ${FREE_JOURNAL_ENTRY_LIMIT} journal entries, 2 trading accounts and 1 prop firm account. You also get one free personalised trading review per account, with no refill. Further reviews, coach chat and automatic AI tips require Pro.`,
   },
   {
     q: 'When am I charged if I upgrade?',
