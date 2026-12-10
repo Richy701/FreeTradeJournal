@@ -21,7 +21,7 @@ export function DashboardPeriodPills() {
             <Tooltip key={p}>
               <TooltipTrigger asChild>
                 <Link
-                  to={HISTORY_UPGRADE_URL}
+                  to={`${HISTORY_UPGRADE_URL}&range=${p}`}
                   className={segmentedItemClass(false, 'outline', 'flex items-center gap-1 text-muted-foreground/70')}
                   onClick={() => trackGateHit('period_pills', { period: p })}
                 >

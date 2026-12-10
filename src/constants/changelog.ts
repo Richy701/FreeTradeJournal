@@ -32,6 +32,16 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '2.101.2',
+    date: '2026-12-10',
+    summary: 'A clearer path to reviewing your full trading history.',
+    items: [{
+      type: 'improved',
+      text: 'See what full-history analytics unlocks',
+      description: 'When you choose a longer analytics range, the Pro offer now remembers your selection, shows how many older trades are excluded from your free analytics, and lets you continue to checkout with clear pricing and renewal terms.',
+    }],
+  },
+  {
     version: '2.101.1',
     date: '2026-11-25',
     summary: 'Clearer hover hints and chart details.',
@@ -3705,4 +3715,4 @@ export const changelog: ChangelogEntry[] = [
   },
 ]
 
-export const LATEST_CHANGELOG_VERSION = '2.101.1'
+export const LATEST_CHANGELOG_VERSION = '2.101.2'

@@ -25,6 +25,7 @@ import { TestimonialsSection } from '@/components/blocks/testimonials-section';
 import { redirectToPortal } from '@/lib/stripe';
 import { needsBillingRecovery } from '@/components/subscription-billing';
 import { useSaleClock } from '@/hooks/use-sale-clock';
+import { HistoryUpgradeOffer } from '@/components/history-upgrade-offer';
 import {
   Accordion,
   AccordionContent,
@@ -214,14 +215,14 @@ const FAQS: { q: string; a: string; lifetime?: boolean }[] = [
 // ─── Main Pricing Page ───────────────────────────────────────
 export default function Pricing() {
   const { user } = useAuth();
-  const { isPro, subscription, openCheckout } = useProStatus();
+  const { isPro, isLoading: proLoading, subscription, openCheckout } = useProStatus();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const requestedSource = searchParams.get('source');
   const offerSource = requestedSource === ANALYSIS_UPGRADE_SOURCE || requestedSource === HISTORY_UPGRADE_SOURCE
     ? requestedSource
     : undefined;
-  const isHistoryOffer = offerSource === HISTORY_UPGRADE_SOURCE && !isPro;
+  const isHistoryOffer = offerSource === HISTORY_UPGRADE_SOURCE && !isPro && !proLoading;
   // Monthly first: yearly checkouts completed 2 of 18 vs monthly 10 of 20
   // (Stripe, 90 days to Oct 2026). ?plan=yearly still opens on yearly.
   const [frequency, setFrequency] = useState<Frequency>(() => searchParams.get('plan') === 'yearly' ? 'yearly' : 'monthly');
@@ -322,6 +323,18 @@ export default function Pricing() {
                 ? 'Include your older trades in every chart and statistic. Review 90 days, this year, or all your history to see how your trading has changed. Your complete trade log and exports stay free.'
                 : 'The core journal is free forever. Upgrade to Pro for AI coaching, trade analysis, cloud sync, and tools that help you find your edge faster.'}
             </p>
+            {isHistoryOffer && (
+              <HistoryUpgradeOffer
+                range={searchParams.get('range')}
+                plan={activePlan}
+                loading={checkoutLoading !== null || portalLoading}
+                disabled={!!proLoading}
+                billingRecovery={billingRecovery}
+                onUpgrade={() => billingRecovery
+                  ? void handleSwitchPlan()
+                  : void handleUpgrade(activePlan.priceId, activePlan.interval, 'history_offer')}
+              />
+            )}
             {isHistoryOffer && (
               <Button asChild variant="link" className="h-auto p-0 text-muted-foreground">
                 <Link to="/dashboard" onClick={() => trackEvent('history_upgrade_returned', { offer_source: HISTORY_UPGRADE_SOURCE })}>
