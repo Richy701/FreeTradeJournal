@@ -1,6 +1,6 @@
 import { useAuth } from '@/contexts/auth-context'
 import { markCoachCompleted } from '@/lib/coach-completion'
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
+import { lazy, Suspense, useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { AIFeedback } from '@/components/ai-feedback'
@@ -413,7 +413,14 @@ const AI_COACH_TTL = 24 * 60 * 60 * 1000 // 24h
 
 type TradingCoachProps = { onChooseFocus?: (message: string) => void; dashboard?: boolean; workspace?: boolean }
 
+const DashboardReview = lazy(() => import('./dashboard/coach-review'))
+
 export function TradingCoach(props: TradingCoachProps = {}) {
+  const { isDemo, user } = useAuth()
+  const { isPro, isLoading } = useProStatus()
+  if (props.dashboard && !isDemo && !isPro && !isLoading && user) {
+    return <Suspense fallback={null}><DashboardReview key={user.uid} /></Suspense>
+  }
   return <ProGate featureName="Coach FTJ"><TradingCoachContent {...props} /></ProGate>
 }
 

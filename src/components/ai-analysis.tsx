@@ -104,12 +104,39 @@ function filterTrades(trades: Trade[], period: Period): Trade[] {
   }
 }
 
+export function analysisRequest(filteredTrades: Trade[], period: Period, scopeId: string, currency: string, isPro: boolean) {
+  // Most recent trades first, capped — see MAX_ANALYSIS_TRADES.
+  const payloadTrades = [...filteredTrades]
+    .sort((a, b) => new Date(b.exitTime).getTime() - new Date(a.exitTime).getTime())
+    .slice(0, isPro ? MAX_ANALYSIS_TRADES : 50);
+
+  return {
+    currency,
+    period,
+    scopeId,
+    trades: payloadTrades.map(t => ({
+      symbol: t.symbol,
+      side: t.side,
+      entryPrice: t.entryPrice,
+      exitPrice: t.exitPrice,
+      lotSize: t.lotSize,
+      entryTime: new Date(t.entryTime).toISOString(),
+      exitTime: new Date(t.exitTime).toISOString(),
+      pnl: t.pnl,
+      strategy: t.strategy,
+      riskReward: t.riskReward,
+      emotions: t.emotions,
+    })),
+    analysisType: period === 'recent' ? 'recent' : 'period',
+  };
+}
+
 interface ParsedSection {
   title: string;
   content: string;
 }
 
-function parseAnalysis(md: string): ParsedSection[] {
+export function parseAnalysis(md: string): ParsedSection[] {
   const sections: ParsedSection[] = [];
   const parts = md.split(/^## /m).filter(Boolean);
 
@@ -220,7 +247,7 @@ function SnapshotChart({ metric }: { metric: string }) {
   return null;
 }
 
-function AnalysisSection({ section, report = false }: { section: ParsedSection; report?: boolean }) {
+export function AnalysisSection({ section, report = false }: { section: ParsedSection; report?: boolean }) {
   const config = getSectionConfig(section.title);
   const Icon = config.icon;
   const snapshot = /snapshot|performance|overview|summary/i.test(section.title);
@@ -418,31 +445,11 @@ export function AIAnalysis({ trades, embedded = false, setupLayout = 'split', re
 
     trackEvent('ai_analysis_started', { period, tradeCount: filteredTrades.length });
 
-    // Most recent trades first, capped — see MAX_ANALYSIS_TRADES.
-    const payloadTrades = [...filteredTrades]
-      .sort((a, b) => new Date(b.exitTime).getTime() - new Date(a.exitTime).getTime())
-      .slice(0, isPro ? MAX_ANALYSIS_TRADES : 50);
+    const request = analysisRequest(filteredTrades, period, cacheAccountId ?? '', getCurrencySymbol(), isPro);
+    const payloadTrades = request.trades;
 
     try {
-      const analysis = await startStream('analysis', {
-        currency: getCurrencySymbol(),
-        period,
-        scopeId: cacheAccountId ?? '',
-        trades: payloadTrades.map(t => ({
-          symbol: t.symbol,
-          side: t.side,
-          entryPrice: t.entryPrice,
-          exitPrice: t.exitPrice,
-          lotSize: t.lotSize,
-          entryTime: new Date(t.entryTime).toISOString(),
-          exitTime: new Date(t.exitTime).toISOString(),
-          pnl: t.pnl,
-          strategy: t.strategy,
-          riskReward: t.riskReward,
-          emotions: t.emotions,
-        })),
-        analysisType: period === 'recent' ? 'recent' : 'period',
-      });
+      const analysis = await startStream('analysis', request);
 
       const cached: CachedAnalysis = {
         analysis,
