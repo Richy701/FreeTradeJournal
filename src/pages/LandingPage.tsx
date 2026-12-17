@@ -33,7 +33,8 @@ export default function LandingPage() {
         <div className="relative z-10 mx-auto w-full max-w-[1600px] px-5 sm:px-8">
           <div className="grid min-w-0 grid-cols-1 items-end gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:gap-16">
             <div className="min-w-0 [overflow-wrap:anywhere]">
-              <h1 className="max-w-4xl font-display text-[clamp(2.25rem,4.5vw,4rem)] font-semibold leading-[1.08] tracking-[-0.035em]">Every trade tells<br />you something.<br /><span className="text-amber-600 dark:text-amber-400">Keep the lesson.</span></h1>
+              <h1 className="max-w-4xl font-display text-[clamp(2.25rem,4.5vw,4rem)] font-semibold leading-[1.08] tracking-[-0.035em]">The free trading journal{' '}<br className="hidden sm:inline" />that shows you{' '}<br className="hidden sm:inline" /><span className="text-amber-600 dark:text-amber-400">what's working.</span></h1>
+              <p className="mt-4 font-display text-xl font-medium tracking-tight text-muted-foreground sm:text-2xl">Every trade tells you something. Keep the lesson.</p>
             </div>
             <div className="min-w-0 max-w-lg pb-1 lg:pb-3">
               <p className="text-base leading-relaxed text-muted-foreground">Your trades, your decisions, your progress. A free trading journal that brings the numbers and the notes together.</p>
