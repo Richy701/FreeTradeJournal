@@ -551,18 +551,18 @@
     "name": "Topstep",
     "logo": "/logos/topstep.png",
     "title": "Topstep Combine Rules (2026) + Free Trading Journal",
-    "description": "Topstep Trading Combine rules for $50K, $100K and $150K: profit targets, the trailing Maximum Loss Limit and the 50% consistency target. Track it free.",
+    "description": "Topstep Trading Combine rules for $50K, $100K and $150K: profit targets, the trailing Maximum Loss Limit and the 55% consistency target. Track it free.",
     "keywords": "Topstep trading journal, Topstep journal, Topstep Combine tracker, TopstepX CSV export, TopstepX import, Topstep trailing drawdown tracker, Topstep consistency rule, futures prop firm journal, Topstep eval tracker, Topstep account tracker",
     "heroTitle1": "Topstep Trading Journal",
     "heroTitle2": "(2026)",
     "heroSubtitle": "Track your Trading Combine against the trailing Maximum Loss Limit and the consistency target — with trades imported from TopstepX's built-in CSV export. Free, no credit card.",
     "intro": [
-      "The Topstep Trading Combine is a single-step evaluation with two numbers that end accounts: a Maximum Loss Limit that trails your end-of-day balance but is enforced in real time including open positions, and a consistency target that caps your best day at half the profit target. The TopstepX platform shows your current buffer. It does not show the patterns that spend it.",
+      "The Topstep Trading Combine is a single-step evaluation with two numbers that end accounts: a Maximum Loss Limit that trails your end-of-day balance but is enforced in real time including open positions, and a consistency target that caps your best day at 55% of the profit target. The TopstepX platform shows your current buffer. It does not show the patterns that spend it.",
       "A journal does. TopstepX has a built-in CSV export, so getting your trades into FreeTradeJournal takes a minute — and then you get daily P&L, win rate by contract and session, an equity curve against the trailing floor, and notes tied to the days that hurt.",
       "The free plan covers it: unlimited logging, CSV import, analytics, and a prop firm tracker. Here are the current Combine rules and the exact export steps."
     ],
-    "rulesVerified": "2026-08-10",
-    "rulesNote": "Rules verified against help.topstep.com on 10 August 2026. Topstep has changed its platform lineup and payout policy several times — check their help center for the current numbers on your account.",
+    "rulesVerified": "2026-12-17",
+    "rulesNote": "Rules verified against help.topstep.com on 17 December 2026. Topstep has changed its platform lineup and payout policy several times — check their help center for the current numbers on your account.",
     "rules": [
       {
         "label": "Account sizes",
@@ -574,7 +574,7 @@
       },
       {
         "label": "Consistency target",
-        "value": "Your best single day must stay below 50% of the profit target"
+        "value": "Your best single day must stay at or below 55% of the profit target. Going over does not fail the Combine, but it raises the target to your best day divided by 0.55"
       },
       {
         "label": "Maximum Loss Limit",
@@ -586,7 +586,7 @@
       },
       {
         "label": "Minimum trading days",
-        "value": "None fixed — the consistency rule makes 2 profitable days the practical minimum"
+        "value": "2"
       },
       {
         "label": "Profit split",
@@ -608,7 +608,7 @@
       },
       {
         "title": "Best-day share for the consistency target",
-        "desc": "The daily P&L breakdown makes it obvious when one day is carrying more than half your progress, so you know whether you need more trading days before passing."
+        "desc": "The daily P&L breakdown makes it obvious when one day is carrying more than 55% of your progress, so you know whether you need more trading days before passing."
       },
       {
         "title": "Daily P&L discipline",
@@ -648,7 +648,7 @@
       },
       {
         "question": "What is the Topstep consistency rule?",
-        "answer": "Your best single day must stay below 50% of the profit target. If one day is carrying more than half your progress, you need more profitable days before the Combine can be passed."
+        "answer": "Your best single day must stay at or below 55% of the profit target. Going over does not fail the Combine. It raises the profit target to your best day divided by 0.55, so on a $50K account a $1,800 best day means you need about $3,273 in total."
       },
       {
         "question": "Can I still use NinjaTrader or Tradovate with Topstep?",
