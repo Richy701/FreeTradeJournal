@@ -14,12 +14,12 @@
       "That is what a journal is for. Import your MT5 trades into FreeTradeJournal and you get your daily P&L against the limit, your win rate by pair and session, and a written record of what you were thinking on the days that went wrong.",
       "The free plan covers it: unlimited trade logging, CSV import, dashboard analytics, and a prop firm tracker. Below are the current Stellar rules and exactly how to get your trades in."
     ],
-    "rulesVerified": "2026-08-10",
-    "rulesNote": "Rules verified against fundednext.com and their help center on 10 August 2026. FundedNext runs several challenge models with different numbers — check the rules for the model you bought before relying on any figure here.",
+    "rulesVerified": "2026-12-17",
+    "rulesNote": "Rules verified against fundednext.com and their help center on 17 December 2026. FundedNext runs several challenge models with different numbers — check the rules for the model you bought before relying on any figure here.",
     "rules": [
       {
         "label": "Account sizes",
-        "value": "$5K to $200K on the CFD side (Stellar Lite, Stellar 1-Step, Stellar 2-Step); futures accounts from $25K to $150K"
+        "value": "$5K to $200K on Stellar Lite; $6K to $200K on Stellar 1-Step and 2-Step; futures accounts from $25K to $150K"
       },
       {
         "label": "Stellar 2-Step targets",
@@ -31,7 +31,7 @@
       },
       {
         "label": "Daily loss limit",
-        "value": "5% on Stellar 2-Step, 3% on 1-Step, 4% on Lite — a fixed dollar amount based on initial balance, breached intraday if balance or equity crosses it, resetting at 00:00 server time"
+        "value": "5% on Stellar 2-Step, 3% on 1-Step, 4% on Lite, worked out from your initial balance. Profit made earlier the same day adds to that allowance, floating losses count, and it resets at 00:00 server time"
       },
       {
         "label": "Maximum loss",
@@ -39,7 +39,7 @@
       },
       {
         "label": "Minimum trading days",
-        "value": "5 days per phase on 2-Step and Lite; 2 days on 1-Step"
+        "value": "5 days per phase on 2-Step; 2 days on 1-Step; 2 days per phase on Lite (Lite accounts bought or reset before 12 Oct 2026 need 5)"
       },
       {
         "label": "Profit split",
@@ -47,7 +47,7 @@
       },
       {
         "label": "Payouts",
-        "value": "1-Step: every 5 business days. 2-Step and Lite: first payout after 21 days, then every 14 days"
+        "value": "1-Step: every 5 business days. 2-Step: first payout after 21 days, then every 14 days. Lite: every 10 business days (Lite accounts bought or reset before 12 Oct 2026 keep the 21-then-14-day cycle)"
       },
       {
         "label": "Platforms",
@@ -97,7 +97,7 @@
       },
       {
         "question": "How does the FundedNext daily loss limit work?",
-        "answer": "It is a fixed dollar amount, set at 5% of initial balance on Stellar 2-Step (3% on 1-Step, 4% on Lite). It counts floating losses — if your equity crosses the line intraday, the account is breached — and it resets at 00:00 server time."
+        "answer": "It is 5% of your initial balance on Stellar 2-Step (3% on 1-Step, 4% on Lite), and any profit you make earlier that day adds to it. On a $100K 2-Step that is $5,000, or $7,000 if you are already up $2,000 on the day. It counts floating losses, so if your equity crosses the line intraday the account is breached, and it resets at 00:00 server time."
       },
       {
         "question": "Is the FundedNext maximum loss static or trailing?",
@@ -149,8 +149,8 @@
       "A journal does. Import your FTMO trades into FreeTradeJournal and you get daily P&L against the limit, win rate by pair and session, an equity curve against the loss floor, and written notes tied to the trades that mattered.",
       "The free plan covers it: unlimited logging, CSV import, analytics, and a prop firm tracker. Here are the current FTMO rules and exactly how to get your trades in."
     ],
-    "rulesVerified": "2026-08-10",
-    "rulesNote": "Rules verified against ftmo.com on 10 August 2026. FTMO adjusts its programs over time — check ftmo.com for the current objectives on your account type.",
+    "rulesVerified": "2026-12-17",
+    "rulesNote": "Rules verified against ftmo.com on 17 December 2026. FTMO adjusts its programs over time — check ftmo.com for the current objectives on your account type.",
     "rules": [
       {
         "label": "Account sizes",
@@ -170,15 +170,15 @@
       },
       {
         "label": "Maximum loss",
-        "value": "2-Step: 10% static from initial balance. 1-Step: 10% trailing end-of-day, locking at breakeven once it reaches the initial balance"
+        "value": "2-Step: 10% static from initial balance. 1-Step: 10% below your highest end-of-day balance (or the initial balance, if that is higher), recalculated at 00:00 CE(S)T and only ever moving up"
       },
       {
         "label": "Consistency rule",
-        "value": "1-Step only: your best day may not be more than 50% of your total positive days' profit. No consistency rule on the 2-Step"
+        "value": "1-Step only: your best day may not be more than 50% of your total profit (accounts ordered before 12 Oct 2026 use 50% of total positive days' profit). No consistency rule on the 2-Step"
       },
       {
         "label": "Minimum trading days",
-        "value": "4 per phase on the 2-Step; effectively 2 on the 1-Step"
+        "value": "4 per phase on the 2-Step; none on the 1-Step, though the consistency rule means you need at least 2 profitable days"
       },
       {
         "label": "Profit split",
@@ -186,11 +186,11 @@
       },
       {
         "label": "Payouts",
-        "value": "On demand from day 14 after your first funded trade; processed in 1-2 business days; challenge fee refunded with the first payout"
+        "value": "On demand from day 14 after your first funded trade; reviewed within 1-2 business days, then usually paid within 1-2 business days of approval. The 2-Step fee is refunded with your first reward withdrawal; 1-Step fees are not refunded"
       },
       {
         "label": "Platforms",
-        "value": "MT5, MT4, cTrader"
+        "value": "MT5, MT4, cTrader, TradingView"
       }
     ],
     "tracking": [
@@ -208,7 +208,7 @@
       },
       {
         "title": "Best-day share for the 1-Step",
-        "desc": "The 1-Step Best Day Rule caps any single day at half your total profit. The daily breakdown makes it obvious when one big day is carrying your challenge."
+        "desc": "The 1-Step consistency rule caps any single day at half your total profit. The daily breakdown makes it obvious when one big day is carrying your challenge."
       },
       {
         "title": "The true cost of your challenges",
@@ -220,7 +220,7 @@
       }
     ],
     "importPlatform": "MT5 or cTrader",
-    "importIntro": "FTMO runs on MT5, MT4, and cTrader. Both main platforms export your history in about a minute:",
+    "importIntro": "FTMO runs on MT5, MT4, cTrader, and TradingView. The two most common, MT5 and cTrader, export your history in about a minute:",
     "importSteps": [
       "MT5: open the Toolbox panel (View menu, or Ctrl+T) and switch to the History tab.",
       "MT5: right-click the history list, set the period (for example All History), right-click again and choose Report, then save — Open XML opens in Excel, where you can save as CSV.",
@@ -244,11 +244,11 @@
       },
       {
         "question": "Is the FTMO max loss static or trailing?",
-        "answer": "On the 2-Step it is static: 10% below the initial balance, and it never moves. On the 1-Step it trails your highest end-of-day balance until it reaches the initial balance, then locks at breakeven."
+        "answer": "On the 2-Step it is static: 10% below the initial balance, and it never moves. On the 1-Step it sits 10% below your highest end-of-day balance, or below the initial balance if that is higher. It is recalculated at midnight CE(S)T and only ever moves up."
       },
       {
-        "question": "What is the FTMO Best Day Rule?",
-        "answer": "It applies to the 1-Step program only: your most profitable day may not account for more than 50% of your total positive days' profit, on the challenge and on the funded account. The 2-Step has no consistency rule."
+        "question": "What is the FTMO consistency rule?",
+        "answer": "It applies to the 1-Step program only: your most profitable day may not account for more than 50% of your total profit. It replaced the Best Day Rule for accounts ordered from 12 October 2026; older accounts still use 50% of total positive days' profit. The 2-Step has no consistency rule."
       },
       {
         "question": "Can I track my FTMO account alongside other prop firms?",
