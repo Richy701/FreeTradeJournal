@@ -5163,7 +5163,7 @@ exports.aiStream = functions.https.onRequest(async (req, res) => {
     let uid;
     try {
         const token = authHeader.slice(7);
-        const decoded = await admin.auth().verifyIdToken(token);
+        const decoded = await admin.auth().verifyIdToken(token, true);
         uid = decoded.uid;
     }
     catch {

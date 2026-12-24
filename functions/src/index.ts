@@ -5807,7 +5807,7 @@ export const aiStream = functions.https.onRequest(async (req, res) => {
   let uid: string;
   try {
     const token = authHeader.slice(7);
-    const decoded = await admin.auth().verifyIdToken(token);
+    const decoded = await admin.auth().verifyIdToken(token, true);
     uid = decoded.uid;
   } catch {
     res.status(401).json({ error: "Invalid token" });
