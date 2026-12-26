@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef } from 'react';
 import { useAuth } from '@/contexts/auth-context';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useSettings } from '@/contexts/settings-context';
@@ -100,7 +100,7 @@ export default function Profile() {
 
   // ── avatar handlers ────────────────────────────────────────────────
 
-  const handlePhotoUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) { toast.warning('Please select an image file'); return; }
@@ -126,9 +126,9 @@ export default function Profile() {
     };
     img.src = objectUrl;
     e.target.value = '';
-  }, [userStorage]);
+  };
 
-  const selectEmoji = useCallback((emoji: string) => {
+  const selectEmoji = (emoji: string) => {
     userStorage.setItem('avatarEmoji', emoji);
     window.dispatchEvent(new Event('profileUpdated'));
     userStorage.removeItem('avatar');
@@ -136,15 +136,15 @@ export default function Profile() {
     setAvatarUrl('');
     setPickerOpen(false);
     toast.success('Avatar updated');
-  }, [userStorage]);
+  };
 
-  const selectColor = useCallback((color: string) => {
+  const selectColor = (color: string) => {
     userStorage.setItem('avatarColor', color);
     window.dispatchEvent(new Event('profileUpdated'));
     setAvatarColor(color);
     // Keep any emoji / photo as-is, just changes the tint
     toast.success('Color updated');
-  }, [userStorage]);
+  };
 
   const handleSaveName = async () => {
     if (demoGuard('update your name')) { setIsEditingName(false); return; }
