@@ -7,10 +7,17 @@ import { Envelope, SpinnerGap, Check, ArrowCounterClockwise } from '@phosphor-ic
 import { toast } from 'sonner';
 import { AuthLayout } from '@/components/auth/auth-layout';
 
+const RESEND_COOLDOWN_SECONDS = 60;
+
 export default function VerifyEmail() {
   const { user, logout, refreshUser } = useAuth();
   const navigate = useNavigate();
-  const [resendCooldown, setResendCooldown] = useState(0);
+  // Signup has just sent the first email, and Google refuses a second link within
+  // about a minute, so a brand new account starts on the countdown.
+  const [resendCooldown, setResendCooldown] = useState(() => {
+    const created = Date.parse(user?.metadata?.creationTime ?? '');
+    return Date.now() - created < RESEND_COOLDOWN_SECONDS * 1000 ? RESEND_COOLDOWN_SECONDS : 0;
+  });
   const [resending, setResending] = useState(false);
   const [verified, setVerified] = useState(false);
 
@@ -78,9 +85,15 @@ export default function VerifyEmail() {
       const fns = getFunctions();
       const sendVerification = httpsCallable(fns, 'sendEmailVerificationLink');
       await sendVerification();
-      setResendCooldown(60);
-    } catch (err: any) {
-      toast.error(err?.message || 'Could not send the verification email. Please try again.');
+      setResendCooldown(RESEND_COOLDOWN_SECONDS);
+    } catch (err) {
+      const { code, message } = (err ?? {}) as { code?: string; message?: string };
+      if (code === 'functions/resource-exhausted' && message) {
+        toast.error(message);
+        setResendCooldown(RESEND_COOLDOWN_SECONDS);
+      } else {
+        toast.error('Could not send the verification email. Please try again.');
+      }
     } finally {
       setResending(false);
     }

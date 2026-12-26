@@ -65,6 +65,7 @@ const CancellationEmail_1 = require("./emails/CancellationEmail");
 const Day3NudgeEmail_1 = require("./emails/Day3NudgeEmail");
 const FirstTradeReviewEmail_1 = require("./emails/FirstTradeReviewEmail");
 const onboarding_emails_1 = require("./onboarding-emails");
+const verification_throttle_1 = require("./verification-throttle");
 const enrollment_gate_1 = require("./enrollment-gate");
 const TrialStartedEmail_1 = require("./emails/TrialStartedEmail");
 const TrialEndingEmail_1 = require("./emails/TrialEndingEmail");
@@ -459,9 +460,19 @@ exports.sendEmailVerificationLink = functions.https.onCall(async (data, context)
             tx.update(rateLimitRef, { count: admin.firestore.FieldValue.increment(1) });
         }
     });
-    const verificationLink = await admin.auth().generateEmailVerificationLink(email, {
-        url: "https://www.freetradejournal.com/verify-email",
-    });
+    let verificationLink;
+    try {
+        verificationLink = await admin.auth().generateEmailVerificationLink(email, {
+            url: "https://www.freetradejournal.com/verify-email",
+        });
+    }
+    catch (err) {
+        if (!(0, verification_throttle_1.isVerificationThrottled)(err))
+            throw err;
+        // Nothing was sent, so don't let this use up one of the 3 attempts above.
+        await rateLimitRef.update({ count: admin.firestore.FieldValue.increment(-1) }).catch(() => undefined);
+        throw new functions.https.HttpsError("resource-exhausted", "We just sent you an email. Check your inbox and spam folder, or try again in a minute.");
+    }
     const firstName = (context.auth.token.name || email).split(" ")[0];
     const html = await (0, components_1.render)(React.createElement(EmailVerificationEmail_1.EmailVerificationEmail, { verificationLink, firstName }));
     await getResend().emails.send({
