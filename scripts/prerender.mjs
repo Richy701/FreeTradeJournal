@@ -72,6 +72,8 @@ const FIRM_ROUTES = existsSync(FIRM_PAGES_PATH)
   ? JSON.parse(readFileSync(FIRM_PAGES_PATH, "utf-8")).map((p) => `/${p.slug}`)
   : [];
 
+const NOT_FOUND_ROUTE = "/404";
+
 const ROUTES = [
   "/",
   ...BLOG_ROUTES,
@@ -104,6 +106,9 @@ const ROUTES = [
   "/position-size-calculator",
   "/about",
   ...FIRM_ROUTES,
+  // Matches no route, so it captures the not-found page. Written to 404.html,
+  // which Vercel serves with a 404 status for any address it can't match.
+  NOT_FOUND_ROUTE,
 ];
 
 // ── Tiny static file server ──────────────────────────────────────────────────
@@ -226,6 +231,8 @@ async function prerender() {
       let outPath;
       if (route === "/") {
         outPath = join(DIST, "index.html");
+      } else if (route === NOT_FOUND_ROUTE) {
+        outPath = join(DIST, "404.html");
       } else {
         const dir = join(DIST, route);
         if (!existsSync(dir)) {
@@ -359,6 +366,7 @@ prerender()
   .then(() => assertSitemapPrerendered(prerenderedRoutes))
   .catch((err) => {
     console.error("Prerender script failed:", err);
-    // Don't exit with error code — a failed prerender shouldn't break the build
-    process.exit(0);
+    // Public pages have no app-shell fallback, so shipping without them would
+    // turn them into 404s. Fail the deploy; locally it's only a warning.
+    process.exit(process.env.VERCEL || process.env.CI ? 1 : 0);
   });

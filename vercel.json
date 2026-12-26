@@ -35,7 +35,7 @@
       "destination": "https://eu.i.posthog.com/$1"
     },
     {
-      "source": "/((?!api/|.*\\.[a-zA-Z0-9]{2,5}$).*)",
+      "source": "/((?:login|signup|forgot-password|reset-password|verify-email|onboarding|dashboard|coach|trades|goals|calculator|journal|ideas|trade-ideas|settings|profile|prop-tracker|admin/email-roundups)/?)",
       "destination": "/index.html"
     }
   ],
