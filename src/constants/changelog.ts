@@ -32,6 +32,24 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '2.101.5',
+    date: '2026-12-26',
+    summary: 'A faster dashboard on slow connections and a smoother signup.',
+    items: [{
+      type: 'fixed',
+      text: 'Faster dashboard on slow connections',
+      description: 'Your dashboard now opens much faster when your connection is slow or patchy, especially on phones.',
+    }, {
+      type: 'fixed',
+      text: 'No more homepage before your dashboard',
+      description: 'Opening your dashboard no longer shows the homepage first.',
+    }, {
+      type: 'fixed',
+      text: 'Resending your verification email',
+      description: 'The resend button now shows a countdown, and a clear message if you need to wait, instead of an error.',
+    }],
+  },
+  {
     version: '2.101.4',
     date: '2026-12-10',
     summary: 'NZD display currency and a clearer explanation of the free AI plan change.',
@@ -3741,4 +3759,4 @@ export const changelog: ChangelogEntry[] = [
   },
 ]
 
-export const LATEST_CHANGELOG_VERSION = '2.101.4'
+export const LATEST_CHANGELOG_VERSION = '2.101.5'
