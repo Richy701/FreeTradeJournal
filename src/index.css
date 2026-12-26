@@ -478,3 +478,26 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 html[data-auth-hold] body {
   visibility: hidden;
 }
+
+/* App pages while the code loads — see public/theme-init.js. Same look as
+   RouteSpinner, which can't render until React is running. */
+html[data-app-boot] #root {
+  display: none;
+}
+html[data-app-boot] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid hsl(var(--primary));
+  border-top-color: transparent;
+  border-radius: 9999px;
+  animation: app-boot-spin 1s linear infinite;
+}
+@keyframes app-boot-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

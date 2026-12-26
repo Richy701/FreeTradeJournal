@@ -1,3 +1,4 @@
+import { markStartup } from '@/lib/startup-timing';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { trackActivity } from '@/lib/track-activity';
 import type { User, Auth } from 'firebase/auth';
@@ -106,6 +107,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
               UserStorage.migrateUserData(user.uid);
             }
           }
+          if (user) markStartup('signed_in');
           setUser(user);
           setLoading(false);
           // Release the pre-paint hold from theme-init.js now that we know
@@ -145,13 +147,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   useEffect(() => {
-    // Defer auth init so it doesn't block initial render / LCP
-    if ('requestIdleCallback' in window) {
+    // A returning user is waiting on this, so start now. For everyone else,
+    // defer it so it doesn't block initial render / LCP.
+    if (hadSession) {
+      void initAuth();
+    } else if ('requestIdleCallback' in window) {
       requestIdleCallback(() => initAuth());
     } else {
       setTimeout(() => initAuth(), 0);
     }
-  }, []);
+  }, [hadSession]);
 
   // Defense-in-depth: real auth must always clear demo state, even when the
   // caller forgot to exitDemoMode() first (typed URL, browser back, future

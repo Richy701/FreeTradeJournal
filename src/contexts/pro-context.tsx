@@ -6,6 +6,8 @@ import { redirectToCheckout } from '@/lib/stripe';
 import { trackEvent } from '@/lib/analytics';
 import { toast } from 'sonner';
 import { UserStorage } from '@/utils/user-storage';
+import { hasCompletedOnboarding, hasExistingOnboardingData } from '@/utils/onboarding';
+import { markStartup } from '@/lib/startup-timing';
 import type { SubscriptionInfo } from '@/types/subscription';
 
 // Legacy quota response retained for older clients. Coaching and post-import
@@ -65,6 +67,7 @@ const PRO_CACHE_KEY = 'proStatus';
 // user doesn't flash (or, offline, get stuck in) the free experience while the
 // Firestore snapshot is still loading.
 const ENTITLEMENT_CACHE_KEY = 'proEntitlements';
+const STATUS_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const FREE_AI_CACHE_KEY = 'freeAiQuota';
 // Mirrors FREE_AI_LIMITS.coaching in functions/src/index.ts.
 const FREE_AI_COACHING_LIMIT = 0;
@@ -105,7 +108,7 @@ export function ProProvider({ children }: ProProviderProps) {
       // listener errors) kept Pro entitlement forever after a downgrade.
       // Caches written before the TTL existed have no _cachedAt — treat those
       // as expired too, or they're exempt from expiry forever.
-      if (!parsed?._cachedAt || Date.now() - parsed._cachedAt > 7 * 24 * 60 * 60 * 1000) {
+      if (!parsed?._cachedAt || Date.now() - parsed._cachedAt > STATUS_CACHE_TTL_MS) {
         if (uid) UserStorage.removeItem(uid, PRO_CACHE_KEY);
         return null;
       }
@@ -119,7 +122,7 @@ export function ProProvider({ children }: ProProviderProps) {
   })();
 
   const [subscription, setSubscription] = useState<SubscriptionInfo | null>(cachedSub);
-  const cachedEntitlements: { trial?: string | null; referral?: string | null; dev?: boolean } = (() => {
+  const cachedEntitlements: { trial?: string | null; referral?: string | null; dev?: boolean; free?: boolean; _cachedAt?: number } = (() => {
     if (!uid) return {};
     try {
       return JSON.parse(UserStorage.getItem(uid, ENTITLEMENT_CACHE_KEY) || '{}');
@@ -132,7 +135,19 @@ export function ProProvider({ children }: ProProviderProps) {
   // server-side by the onUserCreated function. Expiry-date based, no card.
   const [trialProExpiresAt, setTrialProExpiresAt] = useState<string | null>(cachedEntitlements.trial || null);
   const [isDev, setIsDev] = useState<boolean>(cachedEntitlements.dev === true);
-  const [isLoading, setIsLoading] = useState(!cachedSub && !!uid && !isDemo);
+  // The last confirmed answer is enough to open the app with; the live snapshot
+  // corrects it. Without this every Free and trial user stared at a skeleton
+  // until the database replied (10s+ on a bad connection) with their journal
+  // already on the device. Free only counts when there is local data to show:
+  // an empty device must wait, or a Pro user could be sent to onboarding.
+  const cacheIsFresh = !!cachedEntitlements._cachedAt && Date.now() - cachedEntitlements._cachedAt < STATUS_CACHE_TTL_MS;
+  const statusKnown = !!cachedSub || (cacheIsFresh && (
+    cachedEntitlements.dev === true ||
+    isFutureIso(cachedEntitlements.trial) ||
+    isFutureIso(cachedEntitlements.referral) ||
+    (cachedEntitlements.free === true && (hasCompletedOnboarding(uid) || hasExistingOnboardingData(uid)))
+  ));
+  const [isLoading, setIsLoading] = useState(!statusKnown && !!uid && !isDemo);
 
   const [freeAiQuota, setFreeAiQuota] = useState<FreeAIQuota | null>(null);
   const [quotaUid, setQuotaUid] = useState(uid);
@@ -168,9 +183,9 @@ export function ProProvider({ children }: ProProviderProps) {
       return;
     }
 
-    // If uid just became available (fresh login, no cached sub), mark as loading
+    // If uid just became available (fresh login, nothing remembered), mark as loading
     // so dependents like useAutoRestore wait before making decisions
-    if (!cachedSub) {
+    if (!statusKnown) {
       setIsLoading(true);
     } else {
       // The uid was null on first render, so useState never saw this cache.
@@ -197,6 +212,13 @@ export function ProProvider({ children }: ProProviderProps) {
         unsubscribe = onSnapshot(
           userDocRef,
           (snap) => {
+            // Offline or timed out: Firestore reports a missing document from
+            // its empty cache. That is no answer, not "this user is Free".
+            if (!snap.exists() && snap.metadata?.fromCache) {
+              setIsLoading(false);
+              return;
+            }
+            markStartup('plan_confirmed');
             if (snap.exists()) {
               const data = snap.data();
               if (data.subscription) {
@@ -214,6 +236,9 @@ export function ProProvider({ children }: ProProviderProps) {
                 trial: data.trialProExpiresAt || null,
                 referral: data.referralProExpiresAt || null,
                 dev: data.role === 'dev',
+                free: data.role !== 'dev' && !isActivePro(data.subscription ?? null) &&
+                  !isFutureIso(data.trialProExpiresAt) && !isFutureIso(data.referralProExpiresAt),
+                _cachedAt: Date.now(),
               }));
             } else {
               setSubscription(null);

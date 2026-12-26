@@ -29,3 +29,14 @@
   document.documentElement.setAttribute('data-auth-hold','1');
   setTimeout(function(){document.documentElement.removeAttribute('data-auth-hold')},2000);
 }catch(e){}})();
+
+// App pages have no HTML of their own, so the server sends the homepage's.
+// Hide it behind a spinner until React takes over (main.tsx clears it), so
+// people opening their dashboard don't see the marketing page first.
+// /prop-tracker is left out: it has its own public page. The timeout reveals
+// the page if the app code never arrives.
+(function(){try{
+  if(!/^\/(dashboard|coach|trades|goals|journal|ideas|trade-ideas|calculator|settings|profile|onboarding)(\/|$)/.test(location.pathname))return;
+  document.documentElement.setAttribute('data-app-boot','1');
+  setTimeout(function(){document.documentElement.removeAttribute('data-app-boot')},20000);
+}catch(e){}})();

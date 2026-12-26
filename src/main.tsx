@@ -11,6 +11,13 @@ import { captureReferral } from './lib/referral'
 import { installTranslateDomGuard } from './lib/translate-dom-guard'
 import { watchForUpdates } from './lib/sw-update'
 import { installLoopCrashContext, noteComponentStack } from './lib/loop-crash-context'
+import { preloadSignedInApp } from './lib/preload-app'
+import { markStartup } from './lib/startup-timing'
+
+markStartup('app_code')
+
+// Returning users: fetch the dashboard now instead of after sign-in resolves.
+preloadSignedInApp()
 
 // Before React renders: page translators must not be able to crash the app.
 installTranslateDomGuard()
@@ -30,6 +37,13 @@ initPostHog();
 
 // Persist ?ref= partner attribution before any navigation strips it
 captureReferral();
+
+// App pages are served the homepage's HTML; theme-init.js hides it behind a
+// spinner. Drop it before revealing the page.
+if (document.documentElement.hasAttribute('data-app-boot')) {
+  document.getElementById('root')!.replaceChildren()
+  document.documentElement.removeAttribute('data-app-boot')
+}
 
 createRoot(document.getElementById('root')!, {
   // Same as React's default (report to the window, where PostHog listens),

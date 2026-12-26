@@ -6,6 +6,7 @@ import { startOfWeek } from '@/lib/week'
 import { useThemePresets } from '@/contexts/theme-presets'
 import { trackGateHit } from '@/lib/track-activity';
 import { trackEvent } from '@/lib/analytics'
+import { reportDashboardReady } from '@/lib/startup-timing'
 import { calculateGrossPnl, computePnlPercentage } from '@/lib/pnl'
 import { belongsToAccount } from '@/lib/account-scope'
 import { useAuth } from '@/contexts/auth-context'
@@ -92,6 +93,7 @@ export default function Dashboard() {
   const { settings, getCurrencySymbol } = useSettings()
   const { getTrades, getAnalyticsTrades } = useDemoData()
   const userStorage = useUserStorage()
+  useEffect(() => { if (!isDemo) reportDashboardReady() }, [isDemo])
   const [dataVersion, setDataVersion] = useState(0)
   const [showDataWarning, setShowDataWarning] = useState(true)
   // Freshly imported trades queued for the AI first-read dialog
