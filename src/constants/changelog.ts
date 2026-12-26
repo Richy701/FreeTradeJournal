@@ -32,6 +32,16 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '2.101.6',
+    date: '2026-12-26',
+    summary: 'A fix for custom theme colours.',
+    items: [{
+      type: 'fixed',
+      text: 'Choosing custom theme colours',
+      description: 'Dragging the colour picker in Settings no longer crashes the app.',
+    }],
+  },
+  {
     version: '2.101.5',
     date: '2026-12-26',
     summary: 'A faster dashboard on slow connections and a smoother signup.',
@@ -3759,4 +3769,4 @@ export const changelog: ChangelogEntry[] = [
   },
 ]
 
-export const LATEST_CHANGELOG_VERSION = '2.101.5'
+export const LATEST_CHANGELOG_VERSION = '2.101.6'

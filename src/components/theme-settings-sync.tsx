@@ -13,12 +13,16 @@ export function ThemeSettingsSync() {
   const { currentTheme, setTheme, customColors, setCustomColors } = useThemePresets();
   const { settings, updateSettings, loading } = useSettings();
   const mountedRef = useRef(false);
+  // Themes this component saved itself. If one lands after the user has already
+  // moved on (dragging the color picker), pulling it back would swap the two
+  // colors forever and crash the app.
+  const pushedRef = useRef(new WeakSet<object>());
 
   // Pull: apply a theme arriving from settings (initial load or sync pull).
   useEffect(() => {
     if (loading) return;
     const synced = settings.theme;
-    if (!synced) return;
+    if (!synced || pushedRef.current.has(synced)) return;
     if (synced.preset && synced.preset !== currentTheme) setTheme(synced.preset);
     if (synced.custom) {
       // setCustomColors MERGES the synced value into the local colors, so
@@ -56,7 +60,9 @@ export function ThemeSettingsSync() {
       synced.preset === currentTheme &&
       JSON.stringify(synced.custom ?? null) === JSON.stringify(customColors)
     ) return;
-    updateSettings({ theme: { preset: currentTheme, custom: customColors } });
+    const next = { preset: currentTheme, custom: customColors };
+    pushedRef.current.add(next);
+    updateSettings({ theme: next });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentTheme, customColors, loading]);
 
