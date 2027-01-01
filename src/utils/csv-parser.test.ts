@@ -583,10 +583,14 @@ describe('parseCSV — DAS Trader execution export', () => {
   });
 
   it('anchors time-only clocks to the date in the filename', () => {
-    const r = parseCSV(DAS_CSV, { fileName: 'July20.csv' });
-    const year = new Date().getFullYear();
-    expect(r.trades[0].entryDate!.startsWith(`${year}-07-20T`)).toBe(true);
-    expect(r.trades[0].exitDate!.startsWith(`${year}-07-20T`)).toBe(true);
+    vi.useFakeTimers({ now: new Date(2026, 7, 1) });
+    try {
+      const r = parseCSV(DAS_CSV, { fileName: 'July20.csv' });
+      expect(r.trades[0].entryDate!.startsWith('2026-07-20T')).toBe(true);
+      expect(r.trades[0].exitDate!.startsWith('2026-07-20T')).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('does NOT hijack round-trip exports that happen to have Time/Symbol/Side columns', () => {
@@ -612,10 +616,17 @@ describe('parseCSV — DAS Trader execution export', () => {
 });
 
 describe('dateFromFileName', () => {
+  afterEach(() => { vi.useRealTimers(); });
+
   it('parses month-name filenames like DAS daily exports', () => {
-    const year = new Date().getFullYear();
-    expect(dateFromFileName('July20.csv')).toEqual({ y: year, m: 7, d: 20 });
+    vi.useFakeTimers({ now: new Date(2026, 7, 1) });
+    expect(dateFromFileName('July20.csv')).toEqual({ y: 2026, m: 7, d: 20 });
     expect(dateFromFileName('Jul 20 2026.csv')).toEqual({ y: 2026, m: 7, d: 20 });
+  });
+
+  it('uses last year when a filename without a year would land in the future', () => {
+    vi.useFakeTimers({ now: new Date(2027, 0, 1) });
+    expect(dateFromFileName('July20.csv')).toEqual({ y: 2026, m: 7, d: 20 });
   });
 
   it('parses numeric dates in either order', () => {

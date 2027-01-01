@@ -1163,9 +1163,15 @@ export const sendWeeklyDigestEmails = functions
     // Only send to entitled Pro users (free users' trades are in localStorage,
     // not Firestore). Trial/referral users don't carry the isPro flag, so pull
     // the traded cohort and filter on full entitlement in memory.
+    // No limit: results come back oldest-first, so a cap would silently drop the
+    // newest users. select() keeps the full read small; list every field that
+    // the filter, isEntitledPro and the send loop below use.
     const allSnapshot = await db.collection("users")
       .where("firstTradeLoggedAt", "!=", null)
-      .limit(2000)
+      .select(
+        "email", "displayName", "emailOptOut", "weeklyDigestLastSentWeek",
+        "isPro", "role", "trialProExpiresAt", "referralProExpiresAt",
+      )
       .get();
 
     const currentWeek = `${new Date(now).getFullYear()}-W${Math.ceil((now - new Date(new Date(now).getFullYear(), 0, 1).getTime()) / (7 * 24 * 60 * 60 * 1000))}`;
